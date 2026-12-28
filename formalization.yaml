@@ -1,0 +1,72 @@
+version: "v0.4"
+project:
+  name: "Spectrum: Explicit irrationality exponent bound for e + pi"
+  description: >-
+    We formalize Theorem 1 of hexagon:2612.10603v1: for X = e + pi and
+    C = 2^(3*2^38*10^2782), there exists a natural Q >= 2 such that
+    |X-p/q| >= q^(-C) for every integer p and every natural q >= Q.
+    We prove irrationality, 2 <= mu(X) <= C, and
+    2^(2^9281) < C < 2^(2^9282). The exponent is explicit; the threshold
+    is existential, not computed. The exact exponent remains open.
+    The proof specializes a column obstruction from arithmetic tensor geometry
+    to a polynomial witness and bounds Fourier-decomposed Taylor transport
+    using separate estimates of reference error and localization rank.
+  authors: ["Oleg Shumar"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["Oleg Shumar"]
+classification:
+  arxiv: ["math.NT"]
+  msc2020: ["11J82", "11J81"]
+sources:
+  - title: "An explicit upper bound for the irrationality exponent of e + π"
+    authors: ["Oleg Shumar"]
+    type: "paper"
+    id: "https://hexagonmath.org/2612.10603v1"
+    relationship: "formalizes"
+    author_endorsement: "participated"
+  - title: "Arithmetic tensor geometry, periods and transcendence (Lean sources)"
+    authors: ["OpenAI"]
+    type: "formalization"
+    id: "https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean"
+    relationship: "adapts"
+    license: "Apache-2.0"
+    author_endorsement: "not-contacted"
+    note: "Uses and adapts pinned arithmetic tensor geometry; see anc/NOTICE.md and anc/origin/sources.tsv."
+related_formalizations:
+  - id: "https://github.com/elegancemath/spectrum-lean/tree/5ee75ed73373de778fac8e089a7f586ffcea2b86"
+    relationship: "adapts"
+    note: "Frozen original Lean 4.34.1 and Lean4Lean verification archive."
+status:
+  scope: "Endpoint for all numerators, existential threshold, irrationality, coprime extended-real exponent bounds, exact C bracket; not exact mu=2 or priority."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  notes: "No sorryAx in the compared Solution theorem or its dependency closure. Challenge intentionally contains the single theorem placeholder."
+automation:
+  methods:
+    - method: "agent"
+      models: ["OpenAI ChatGPT Astra 6.3 Max", "OpenAI Dot", "OpenAI Codex"]
+      framework: "Human-directed AI research"
+      tool_setup: "AI-assisted mathematical exploration, proof development, Lean formalization and review; ELEGANCE supported parameter exploration and screening, not a proof premise."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "cloud and local research environments"
+      prompting_notes: "Human directed quantitative research objective."
+  spend_usd: "not tracked"
+  notes: "Oleg Shumar formulated the quantitative objective, guided the investigation, evaluated and selected results; AI assistance was substantial. Human author understands some parts."
+fidelity:
+  divergences: "No intended mathematical divergence from the published Theorem 1. The separately written Challenge was compared with the full proof by sandboxed Comparator on Lean 4.35.0."
+review:
+  status: "self-assessed"
+  reviewers: ["Oleg Shumar and AI-assisted internal review"]
+  notes: "Original native Lean 4.34.1 and Lean4Lean checks are preserved. On Lean 4.35.0, a fresh GitHub Actions build and sandboxed Comparator accepted the statement and Solution, including Lean default, Lean paranoid, Lean4Lean, NanoDa, con-leche and con-ron. Lean4Lean used the published recursion-budget option. This is not external human peer review or Palomar registration. Report: https://github.com/elegancemath/spectrum-lean/actions/runs/52406686816."
+alignment:
+  namespace: "SpectrumPalomar"
+  statements:
+    - source: "Theorem 1, hexagon:2612.10603v1"
+      lean: "SpectrumPalomar.theoremOne"
+      module: "SpectrumSolution"
+      status: "proved"
+      note: "Standalone Challenge and complete Solution have matching statements as checked by sandboxed Comparator. Exact C, endpoint, irrationality and exponent bounds are preserved."
+acknowledgements: "OpenAI upstream research, Mathlib, Lean, Lean4Lean, NanoDa, con-leche, con-ron, ChatGPT Astra 6.3 Max, OpenAI Dot, Codex, ELEGANCE Research Lab."

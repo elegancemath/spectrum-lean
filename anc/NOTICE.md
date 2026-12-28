@@ -30,3 +30,9 @@ The Apache license included here covers upstream material under that license. It
 The 398 mathematical modules under src/ are byte-identical to those used for the native and Lean4Lean runs. The new audit directory is lean4lean/. The recorded transcripts have a final .txt extension to distinguish them from temporary TeX files. The original successful replay transcripts are unchanged. Two negative-control backtraces abbreviate the local working directory as documented in lean4lean/README.md. New checks can be run without the earlier article archive or the original review supplement.
 
 Lean4Lean and Batteries are external open-source dependencies. The script in lean4lean/check/build_checker.sh downloads the archived upstream sources at the pinned commits, checks both digests and builds in a separate directory. Each project distributes its own license in the upstream tree.
+
+## Palomar candidate, 29 December 2026
+
+The above counts and fingerprints refer to the frozen original archive; the migration diff records subsequent Lean 4.35.0 compatibility changes. The owner authorizes Apache-2.0 for the Spectrum Lean formalization and its verification scripts in this candidate. Existing third-party copyright notices and licences remain intact. The manuscript and closed ELEGANCE engine are excluded; the manuscript source is retained in the frozen original commit, not in this candidate snapshot. Neither a publication licence for the paper nor an ELEGANCE engine licence is granted here.
+
+The exact mathematical statement is unchanged. See the root README and the public successful verification run for the new toolchain.
