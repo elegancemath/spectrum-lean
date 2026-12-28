@@ -1,3 +1,4 @@
+-- Palomar migration, 28 December 2026: use the explicit log-exp identity; statements unchanged.
 module
 
 public import OAI.NumberTheory.Transcendence.Arith.Place.Defs
@@ -59,7 +60,7 @@ lemma valToReal_strictMono : StrictMono v.valToReal :=
 private lemma toNNReal_exp {b : ℝ≥0} (hb : b ≠ 0) (n : ℤ) :
     (WithZeroMulInt.toNNReal hb (exp n) : ℝ) = (b : ℝ) ^ n := by
   rw [WithZeroMulInt.toNNReal_neg_apply _ (by simp), NNReal.coe_zpow]
-  simp [WithZero.exp]
+  simp only [WithZero.log_exp]
 
 @[simp] lemma valToReal_zero : v.valToReal 0 = 0 := rfl
 

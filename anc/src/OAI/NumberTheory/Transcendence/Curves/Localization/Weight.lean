@@ -1,4 +1,6 @@
+-- Palomar migration, 28 December 2026: explicit dslope import; statements unchanged.
 module
+import Mathlib.Analysis.Complex.RemovableSingularity
 
 public import OAI.NumberTheory.Transcendence.Curves.Localization.Geometry
 public import OAI.NumberTheory.Transcendence.Curves.Localization.Uniformization
