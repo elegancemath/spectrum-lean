@@ -1,1 +1,0 @@
-Control only: changed value of Paper.theoremOne to True.intro, kept Paper.TheoremOne type

@@ -1,3 +1,4 @@
+-- Palomar migration, 28 December 2026: use primitive XOR identities with Lean 4.35.0; theorem statements unchanged.
 module
 
 public import Mathlib.Data.Fin.Tuple.Basic
@@ -410,12 +411,14 @@ section Routing
 def partner (j x : ℕ) : ℕ := x ^^^ 2 ^ j
 
 @[simp] theorem partner_partner (j x : ℕ) : partner j (partner j x) = x :=
-  Nat.xor_xor_cancel_right x (2 ^ j)
+  by simp [partner, Nat.xor_assoc]
 
 theorem partner_ne (j x : ℕ) : partner j x ≠ x := by
   intro heq
   have h := congrArg (fun y ↦ x ^^^ y) heq
-  simp [partner] at h
+  change x ^^^ (x ^^^ 2 ^ j) = x ^^^ x at h
+  rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor] at h
+  exact (Nat.ne_of_gt (Nat.two_pow_pos j)) h
 
 /-- A comparator partner is a valid position in the same power-of-two array. -/
 theorem partner_lt {b j x : ℕ} (hx : x < 2 ^ b) (hj : j < b) : partner j x < 2 ^ b :=

@@ -1,0 +1,49 @@
+name: Palomar migration (draft)
+on:
+  push:
+    branches: [palomar-migration]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: spectrum-palomar-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      LEAN_NUM_THREADS: "3"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean 4.35.0
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/lean.tar.zst" https://github.com/leanprover/lean4/releases/download/v4.35.0/lean-4.35.0-linux.tar.zst
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          rm "$RUNNER_TEMP/lean.tar.zst"
+          "$RUNNER_TEMP/lean-4.35.0-linux/bin/lean" --version
+          echo "$RUNNER_TEMP/lean-4.35.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Resolve pinned dependencies
+        run: |
+          MATHLIB_NO_CACHE_ON_UPDATE=1 lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+          cat lake-manifest.json
+      - name: Restore required Mathlib cache
+        run: |
+          set -euo pipefail
+          mapfile -t modules < <(python3 scripts/palomar-cache-roots.py)
+          lake exe cache get "${modules[@]}"
+      - name: Check standalone Challenge
+        run: lake build SpectrumChallenge
+      - name: Build full Solution and print axioms
+        run: lake build SpectrumSolution
+      - name: Compare proof against Challenge
+        run: |
+          if ! command -v bwrap >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y bubblewrap
+          fi
+          lake comparator --config comparator.json

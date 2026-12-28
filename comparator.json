@@ -1,0 +1,6 @@
+{
+  "challenge_module": "SpectrumChallenge",
+  "solution_module": "SpectrumSolution",
+  "theorem_names": ["SpectrumPalomar.theoremOne"],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}
