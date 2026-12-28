@@ -1,4 +1,6 @@
+-- Palomar migration, 29 December 2026: derive completeness from the existing finite-dimensional hypothesis.
 module
+import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 public import OAI.NumberTheory.Transcendence.Curves.Localization.CarrierSpec
 import OAI.NumberTheory.Transcendence.Curves.Localization.Trace
@@ -212,6 +214,8 @@ private lemma cost' (i : Fiber m.f y) :
     (by linarith [mul_nonneg (depth_nonneg i.mem) P.hp.le]))
 
 variable [FiniteDimensional ℂ E]
+
+local instance : CompleteSpace E := FiniteDimensional.complete ℂ E
 
 private lemma growth : ∃ C : ℝ, 0 ≤ C ∧ ∀ y, m.Growth (q y) C := by
   obtain ⟨D,hD,u⟩ := test.extn.uniform (isCompact_core A (testRadius_pos ..))
