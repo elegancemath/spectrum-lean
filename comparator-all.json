@@ -1,0 +1,13 @@
+{
+  "challenge_module": "SpectrumChallenge",
+  "solution_module": "SpectrumSolution",
+  "theorem_names": ["SpectrumPalomar.theoremOne"],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "external_kernels": {
+    "Lean paranoid": ["leanchecker-paranoid", "--silent", "--from-export"],
+    "lean4lean": ["lean4lean", "--import", "--config:recDepth=2000000"],
+    "nanoda": ["nanoda_bin"],
+    "con-leche": ["con-leche"],
+    "con-ron": ["con-ron"]
+  }
+}

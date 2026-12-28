@@ -49,5 +49,9 @@ jobs:
         run: lake build SpectrumSolution
       - name: Compare proof against Challenge (sandboxed)
         run: lake comparator --config comparator.json --json
-      - name: Replay with bundled independent checkers
-        run: lake comparator --config comparator.json --paranoid --json
+      - name: Replay all bundled kernel implementations
+        run: |
+          set -euo pipefail
+          # Match the archived successful Lean4Lean replay's published recursion and stack budget.
+          ulimit -s 1048576
+          lake comparator --config comparator-all.json --json
