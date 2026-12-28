@@ -1,4 +1,6 @@
+-- Palomar migration, 29 December 2026: derive completeness from the existing finite-dimensional hypothesis.
 module
+import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 public import OAI.NumberTheory.Transcendence.Curves.Localization.Weight
 public import OAI.NumberTheory.Transcendence.Curves.Localization.Poly
@@ -289,6 +291,8 @@ private lemma moderate_mass {z : ℂ} {δ : ℝ} (hd : Decay A R z δ) :
     (pow_le_pow_right₀ (g.one_le.trans hZ) (by unfold extra; omega)) (sq_nonneg _)
 
 variable [FiniteDimensional ℂ M]
+
+local instance : CompleteSpace M := FiniteDimensional.complete ℂ M
 
 private lemma moderate_diff {z : ℂ}
     (hV : V ∈ 𝓝 z) (hu : Continues u V) (hC : 0 ≤ C)
