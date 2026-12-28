@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   verify:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 180
     env:
       LEAN_NUM_THREADS: "3"
@@ -18,6 +18,13 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Verify sandbox availability
+        run: |
+          if ! command -v bwrap >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y bubblewrap
+          fi
+          bwrap --unshare-user --unshare-pid --unshare-net --ro-bind / / --dev /dev --proc /proc /bin/true
       - name: Install pinned Lean 4.35.0
         run: |
           set -euo pipefail
@@ -40,10 +47,7 @@ jobs:
         run: lake build SpectrumChallenge
       - name: Build full Solution and print axioms
         run: lake build SpectrumSolution
-      - name: Compare proof against Challenge
-        run: |
-          if ! command -v bwrap >/dev/null; then
-            sudo apt-get update
-            sudo apt-get install -y bubblewrap
-          fi
-          lake comparator --config comparator.json
+      - name: Compare proof against Challenge (sandboxed)
+        run: lake comparator --config comparator.json --json
+      - name: Replay with bundled independent checkers
+        run: lake comparator --config comparator.json --paranoid --json
