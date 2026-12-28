@@ -1,4 +1,6 @@
+-- Palomar migration, 28 December 2026: explicit dependencies for Lean 4.35.0; statements unchanged.
 module
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 public import OAI.NumberTheory.Transcendence.Curves.Localization.Schottky
 import Mathlib.Analysis.Complex.Schwarz

@@ -1,4 +1,6 @@
+-- Palomar migration, 28 December 2026: explicit dependencies for Lean 4.35.0; statements unchanged.
 module
+import Batteries.Data.Fin.Fold
 
 public import OAI.NumberTheory.Transcendence.Curves.Localization.Geometry
 public import Mathlib.Topology.Subpath
