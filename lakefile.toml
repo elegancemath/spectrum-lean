@@ -23,7 +23,7 @@ globs = ["MuAdd.+"]
 [[lean_lib]]
 name = "SpectrumCore"
 roots = ["Printed", "Challenge", "Paper", "Compact29", "Exact", "Timeline"]
-globs = ["Paper"]
+globs = ["Printed", "Challenge", "Paper", "Compact29", "Exact", "Timeline"]
 [[lean_lib]]
 name = "SpectrumChallenge"
 roots = ["SpectrumChallenge"]
