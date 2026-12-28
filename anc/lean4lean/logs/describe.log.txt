@@ -1,0 +1,247 @@
+def Paper.exponent : ℝ → EReal :=
+fun x => ⨆ w, ⨆ (_ : ∃ᶠ (q : ℕ) in Filter.atTop, ∃ p, p.natAbs.Coprime q ∧ |x - ↑p / ↑q| < ↑q ^ (-w)), ↑w
+def Paper.TheoremOne : Prop :=
+have x := Real.exp 1 + Real.pi;
+have C := 2 ^ (3 * 2 ^ 38 * 10 ^ 2782);
+(∃ Q, 2 ≤ Q ∧ ∀ (q : ℕ), Q ≤ q → ∀ (p : ℤ), |x - ↑p / ↑q| ≥ ↑q ^ (-C)) ∧
+  Irrational x ∧ ↑2 ≤ Paper.exponent x ∧ Paper.exponent x ≤ ↑C ∧ 2 ^ 2 ^ 9281 < C ∧ C < 2 ^ 2 ^ 9282
+def FinalReview.approximable : ℝ → ℝ → Prop :=
+fun x w => ∀ (B : ℕ), ∃ q > B, ∃ p, p.natAbs.Coprime q ∧ |x - ↑p / ↑q| < ↑q ^ (-w)
+def FinalReview.textbook : ℝ → EReal :=
+fun x => sSup {y | ∃ w, FinalReview.approximable x w ∧ y = ↑w}
+FinalReview.convention (x : ℝ) : FinalReview.textbook x = Paper.exponent x
+'FinalReview.convention' depends on axioms: [propext, Classical.choice, Quot.sound]
+FinalReview.printed :
+  have X := Real.exp 1 + Real.pi;
+  have C := 2 ^ (3 * 2 ^ 38 * 10 ^ 2782);
+  (∃ q₀ ≥ 2, ∀ q ≥ q₀, ∀ (p : ℤ), |X - ↑p / ↑q| ≥ ↑q ^ (-C)) ∧
+    Irrational X ∧ ↑2 ≤ FinalReview.textbook X ∧ FinalReview.textbook X ≤ ↑C ∧ 2 ^ 2 ^ 9281 < C ∧ C < 2 ^ 2 ^ 9282
+'FinalReview.printed' depends on axioms: [propext, Classical.choice, Quot.sound]
+FinalReview.decimal : 10 * (10 ^ 10) ^ 124 = 10 ^ 1241 ∧ (10 * (10 ^ 10) ^ 124) ^ 2 * 10 ^ 300 = 10 ^ 2782
+'FinalReview.decimal' depends on axioms: [propext]
+OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.Review.widths (B : ℕ) (lo : 2 ≤ B)
+  (hi : B ≤ OAI.NumberTheory.Transcendence.Finite25.One.bReport ^ 50000) :
+  have t := 4 * 42000000;
+  0 < OAI.NumberTheory.Transcendence.Finite25.width (OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.steps t) B ∧
+    OAI.NumberTheory.Transcendence.Finite25.width (OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.steps t) B ≤
+        B ^ OAI.NumberTheory.Transcendence.Finite25.One.bReport ∧
+      OAI.NumberTheory.Transcendence.Finite25.width (OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.steps t) B ≤
+          B ^ OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.charge t ∧
+        OAI.NumberTheory.Transcendence.Finite25.width (OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.steps t) B ≤
+          (OAI.NumberTheory.Transcendence.Finite25.One.bReport ^ 50000) ^ 60
+'OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.Review.widths' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.Review.common {J : Type} [Fintype J] [DecidableEq J]
+  {ρ : OAI.NumberTheory.Transcendence.AGL Unit ℂ →* Matrix J J ℂ} {Y : ℕ → ℕ} {n A c t : ℕ} [NeZero n]
+  (U :
+    OAI.NumberTheory.Transcendence.Finite25.Loop OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.V ρ Y n A c t) :
+  ∀ᶠ (m : ℕ) in Filter.atTop,
+    ∀ (a : OAI.NumberTheory.Transcendence.Drive.Cube Unit A) (B : ℕ),
+      2 ≤ B →
+        B ≤ A →
+          OAI.NumberTheory.Transcendence.Curves.Continuation.GateModel (-↑(Y B) * ↑m)
+            (↑(Fintype.card
+                    ((OAI.NumberTheory.Transcendence.Finite25.loopDeck
+                          OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.V Y n).H ×
+                      J)) *
+                ↑m /
+              ↑(Y B))
+            (-2 * ↑m) (U.paths a B) 0
+            (OAI.NumberTheory.Transcendence.Finite25.transport
+              (OAI.NumberTheory.Transcendence.Finite25.loopDeck OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.V Y
+                n)
+              OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.V ρ ↑a)
+            (U.F m a)
+'OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.Review.common' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.Review.together
+  (R : OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.Review.Source) :
+  have U := OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.Review.instanceLoop R;
+  let n := (OAI.NumberTheory.Transcendence.Finite25.One.Local.pick R).I.n;
+  have d := (OAI.NumberTheory.Transcendence.Finite25.One.Local.pick R).config.repCost;
+  let t := 4 * 42000000;
+  have A :=
+    (OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.chart OAI.NumberTheory.Transcendence.Finite25.One.sReport).b ^
+      50000;
+  ∀ᶠ (m : ℕ) in Filter.atTop,
+    ∃ S,
+      S.Δ =
+          OAI.NumberTheory.Transcendence.Finite25.Fourier.delta 42000000 t
+            (OAI.NumberTheory.Transcendence.Curves.Continuation.len m t) n d ∧
+        (∀
+            (a :
+              OAI.NumberTheory.Transcendence.Drive.Cube Unit
+                ((OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.chart
+                      OAI.NumberTheory.Transcendence.Finite25.One.sReport).b ^
+                  50000))
+            (u : Fin m) (i : (OAI.NumberTheory.Transcendence.Finite25.One.Local.pick R).config.L.Leaf) (v : Fin m)
+            (j : (OAI.NumberTheory.Transcendence.Finite25.One.Local.pick R).config.L.Leaf)
+            (r :
+              ZMod
+                ((OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.chart
+                          OAI.NumberTheory.Transcendence.Finite25.One.sReport).board.expand
+                    (OAI.NumberTheory.Transcendence.Finite25.One.Local.pick R).I).n),
+            OAI.NumberTheory.Transcendence.qbar.val (S.coeff a u i v j r) =
+              OAI.NumberTheory.Transcendence.Finite25.Fourier.product
+                  (OAI.NumberTheory.Transcendence.Finite25.One.Local.pick R).config.rep
+                  OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.pathChain (↑a) m r (i, u) (j, Fin.castLE ⋯ v) /
+                ↑n) ∧
+          (∀
+              (a :
+                OAI.NumberTheory.Transcendence.Drive.Cube Unit
+                  ((OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.chart
+                        OAI.NumberTheory.Transcendence.Finite25.One.sReport).b ^
+                    50000))
+              (u : Fin m) (i : (OAI.NumberTheory.Transcendence.Finite25.One.Local.pick R).config.L.Leaf) (v : Fin m)
+              (j : (OAI.NumberTheory.Transcendence.Finite25.One.Local.pick R).config.L.Leaf)
+              (x y :
+                OAI.NumberTheory.Transcendence.Finite25.Tile.Sheet
+                  ((OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.chart
+                            OAI.NumberTheory.Transcendence.Finite25.One.sReport).board.expand
+                      (OAI.NumberTheory.Transcendence.Finite25.One.Local.pick R).I).n),
+              OAI.NumberTheory.Transcendence.qbar.val
+                  (OAI.NumberTheory.Transcendence.Finite25.Fourier.scalar (S.coeff a u i v j) x y) =
+                OAI.NumberTheory.Transcendence.Curves.Continuation.cut 0 (U.F m a) ((x, i), u) ((y, j), v)) ∧
+            ∀
+              (a :
+                OAI.NumberTheory.Transcendence.Drive.Cube Unit
+                  ((OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.chart
+                        OAI.NumberTheory.Transcendence.Finite25.One.sReport).b ^
+                    50000))
+              (B : ℕ),
+              2 ≤ B →
+                B ≤ A →
+                  have Y := OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.steps t B;
+                  OAI.NumberTheory.Transcendence.Curves.Continuation.GateModel (-↑Y * ↑m)
+                    (↑(Fintype.card
+                            ((OAI.NumberTheory.Transcendence.Finite25.loopDeck
+                                  OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.V
+                                  (OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.steps t) n).H ×
+                              (OAI.NumberTheory.Transcendence.Finite25.One.Local.pick R).config.L.Leaf)) *
+                        ↑m /
+                      ↑Y)
+                    (-2 * ↑m) (U.paths a B) 0
+                    (OAI.NumberTheory.Transcendence.Finite25.transport
+                      (OAI.NumberTheory.Transcendence.Finite25.loopDeck
+                        OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.V
+                        (OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.steps t) n)
+                      OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.V
+                      (OAI.NumberTheory.Transcendence.Finite25.One.Local.pick R).config.rep ↑a)
+                    (U.F m a)
+'OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.Review.together' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.Review.nonvacuous :
+  Nonempty OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.Review.Source
+'OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.Review.nonvacuous' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.Review.twoDeckBounds
+  (R : OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.Review.Source) :
+  have A :=
+    (OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.chart OAI.NumberTheory.Transcendence.Finite25.One.sReport).b ^
+      50000;
+  have t := 4 * 42000000;
+  have D :=
+    OAI.NumberTheory.Transcendence.Finite25.loopDeck OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.V
+      (OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.steps t)
+      (OAI.NumberTheory.Transcendence.Finite25.One.Local.pick R).I.n;
+  D.Good OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.V
+      (OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.chart OAI.NumberTheory.Transcendence.Finite25.One.sReport).b
+      A ∧
+    D.Good OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.V
+      (OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.charge t) A
+'OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.Review.twoDeckBounds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Paper.theoremOne : Paper.TheoremOne
+'Paper.theoremOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper.positivePower : ExternalCheck.required
+'Paper.positivePower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper.timeline : Paper.History
+'Paper.timeline' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper.seven :
+  Paper.stages (2 ^ (2 ^ 49 * 10 ^ 101000202101)) (2 ^ (2 ^ 49 * 10 ^ 48472)) (2 ^ (3 * 2 ^ 48 * 10 ^ 48462))
+    (2 ^ (3 * 2 ^ 48 * 10 ^ 45102)) (2 ^ (3 * 2 ^ 48 * 10 ^ 16622)) (2 ^ (3 * 2 ^ 48 * 10 ^ 2782))
+    (2 ^ (3 * 2 ^ 38 * 10 ^ 2782))
+'Paper.seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+ELEGANCEMu.verified : ELEGANCEMu.Goal
+'ELEGANCEMu.verified' depends on axioms: [propext, Classical.choice, Quot.sound]
+OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.inputs_constructed :
+  Nonempty OAI.NumberTheory.Transcendence.Finite25.One.Inputs
+'OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.inputs_constructed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Compact29.checked : Compact29.Claim
+'Compact29.checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+ELEGANCEMu.closed : ELEGANCEMu.Conclusion
+'ELEGANCEMu.closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper.obstruction (P : OAI.NumberTheory.Transcendence.Exponential.Lift.Config) (hs : 10 ^ 10 ≤ P.B.s) :
+  ∀ᶠ (m : ℕ) in Filter.atTop,
+    ∀ (u : P.T → ↥OAI.NumberTheory.Transcendence.qbar) (E : P.B.W → ℂ),
+      P.Tuned m u E →
+        Nonempty (P.Instrument m) →
+          (∀ (d : P.Addr) (b : Bool),
+              OAI.NumberTheory.Transcendence.MatrixApprox.MatHeight
+                (OAI.NumberTheory.Transcendence.Exponential.Lift.Config.token m) fun a => P.mechX m u d a b) →
+            (∀ (d : P.Addr) (b : Bool),
+                OAI.NumberTheory.Transcendence.MatrixApprox.SmallHeight
+                  (OAI.NumberTheory.Transcendence.Exponential.Lift.Config.token m) (P.mechY m d b)) →
+              False
+'Paper.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper.main :
+  have x := Real.exp 1 + Real.pi;
+  have N := ExternalCheck.magnitude (3 * 2 ^ 38 * 10 ^ 2782);
+  (∃ Q, 2 ≤ Q ∧ ∀ (q : ℕ), Q ≤ q → ∀ (p : ℤ), 1 ≤ ↑q ^ N * |x - ↑p / ↑q|) ∧
+    Irrational x ∧ Paper.exponent x ≤ ↑↑N ∧ Paper.exponent x < ⊤
+'Paper.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+OAI.NumberTheory.Transcendence.Finite25.Fourier.Paper.resolution {n : ℕ} [NeZero n] :
+  ∑ r, OAI.NumberTheory.Transcendence.Finite25.Fourier.proj r = 1
+'OAI.NumberTheory.Transcendence.Finite25.Fourier.Paper.resolution' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+OAI.NumberTheory.Transcendence.Finite25.Fourier.Paper.invert {n : ℕ} [NeZero n] (f : ZMod n → ℂ) (s : ZMod n) :
+  ∑ x, OAI.NumberTheory.Transcendence.Finite25.Fourier.Paper.fourier f x * ZMod.stdAddChar (-(s * x)) = ↑n * f s
+'OAI.NumberTheory.Transcendence.Finite25.Fourier.Paper.invert' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+OAI.NumberTheory.Transcendence.Finite25.Fourier.Paper.identify {n : ℕ} [NeZero n] {J : Type} [Fintype J] [DecidableEq J]
+  (ρ : OAI.NumberTheory.Transcendence.AGL Unit ℂ →* Matrix J J ℂ) {d : ℕ}
+  (rep : OAI.NumberTheory.Transcendence.Drive.SmallRep d ρ)
+  {G : OAI.NumberTheory.Transcendence.Finite25.Fourier.LogData} {m t : ℕ} (C : G.ChainData t)
+  (h : OAI.NumberTheory.Transcendence.Finite25.Fourier.Based G C) (a : Unit → ℤ) (u v : Fin m) (i j : J)
+  (f : ZMod n → ↥OAI.NumberTheory.Transcendence.qbar)
+  (hle : m ≤ OAI.NumberTheory.Transcendence.Curves.Continuation.len m t)
+  (eq :
+    ∀ (x y : OAI.NumberTheory.Transcendence.Finite25.Tile.Sheet n),
+      OAI.NumberTheory.Transcendence.qbar.val (OAI.NumberTheory.Transcendence.Finite25.Fourier.scalar f x y) =
+        OAI.NumberTheory.Transcendence.Curves.Continuation.cut 0
+          ((OAI.NumberTheory.Transcendence.Finite25.Fourier.LogData.system ρ G rep n a).full m t C.z) ((x, i), u)
+          ((y, j), v))
+  (r : ZMod n) :
+  OAI.NumberTheory.Transcendence.qbar.val (f r) =
+    OAI.NumberTheory.Transcendence.Finite25.Fourier.product ρ C a m r (i, u) (j, Fin.castLE hle v) / ↑n
+'OAI.NumberTheory.Transcendence.Finite25.Fourier.Paper.identify' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+OAI.NumberTheory.Transcendence.Finite25.Fourier.Paper.simultaneous {n : ℕ} [NeZero n] {J : Type} [Fintype J]
+  [DecidableEq J] {K : IntermediateField ℚ ℂ} [NumberField ↥K] (V : OAI.NumberTheory.Transcendence.Drive.Vertex K Unit)
+  (ρ : OAI.NumberTheory.Transcendence.AGL Unit ℂ →* Matrix J J ℂ) {d : ℕ}
+  (rep : OAI.NumberTheory.Transcendence.Drive.SmallRep d ρ)
+  {G : OAI.NumberTheory.Transcendence.Finite25.Fourier.LogData} {t A c : ℕ} {Y : ℕ → ℕ} (C : G.ChainData t)
+  (D : OAI.NumberTheory.Transcendence.Finite25.Fourier.Mesh K C c) (hd : 2 ≤ d)
+  (sz : OAI.NumberTheory.Transcendence.Finite25.Fourier.LogData.Sizes n A c t Y)
+  (hV : ↑V.P = Matrix.diagonal fun x => OAI.NumberTheory.Transcendence.Finite25.One.ω0) :
+  ∀ᶠ (k : ℕ) in Filter.atTop,
+    ∃ S,
+      S.Δ =
+          OAI.NumberTheory.Transcendence.Finite25.Fourier.delta D.u t
+            (OAI.NumberTheory.Transcendence.Curves.Continuation.len k t) n d ∧
+        ∀ (a : OAI.NumberTheory.Transcendence.Drive.Cube Unit A) (u : Fin k) (i : J) (v : Fin k) (j : J) (r : ZMod n),
+          OAI.NumberTheory.Transcendence.qbar.val (S.coeff a u i v j r) =
+            OAI.NumberTheory.Transcendence.Finite25.Fourier.product ρ C (↑a) k r (i, u) (j, Fin.castLE ⋯ v) / ↑n
+'OAI.NumberTheory.Transcendence.Finite25.Fourier.Paper.simultaneous' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

@@ -1,0 +1,5 @@
+Source files 398
+Recorded kernel replay 109554 declarations in 3275 modules and 14 roots
+Crosswalk 58 steps, 295 distinct declarations
+Interface references 98 | bibliography targets 28 | matched external tables and contract 5
+Integrity checks passed. This quick mode does not run Lean.

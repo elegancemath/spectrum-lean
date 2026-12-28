@@ -1,0 +1,13 @@
+{
+  "start_utc": "2026-12-28T07:57:37.862147+00:00",
+  "argv": [
+    "lean4lean",
+    "--fresh",
+    "-v",
+    "WrongProof"
+  ],
+  "finish_utc": "2026-12-28T08:01:13.800985+00:00",
+  "seconds": 215.939,
+  "exit": 1,
+  "linux_maxrss_kib": 736664
+}

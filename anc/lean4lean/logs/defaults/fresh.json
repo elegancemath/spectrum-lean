@@ -1,0 +1,13 @@
+{
+  "start_utc": "2026-12-28T07:56:58.334525+00:00",
+  "argv": [
+    "lean4lean",
+    "--fresh",
+    "-v",
+    "SpectrumProof"
+  ],
+  "finish_utc": "2026-12-28T08:00:57.371696+00:00",
+  "seconds": 239.037,
+  "exit": 1,
+  "linux_maxrss_kib": 949640
+}

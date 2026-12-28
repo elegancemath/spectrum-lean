@@ -1,0 +1,32 @@
+U PASS
+inner tower bracket PASS
+outer tower bracket PASS
+schedule 1 PASS
+schedule 2 PASS
+schedule 3 PASS
+log b bound PASS
+prime scale 1 PASS
+prime population PASS
+prime scale 2 PASS
+admission PASS
+prime packet PASS
+charge PASS
+step length PASS
+tile width PASS
+tile room PASS
+matrix charge PASS
+geometry saving PASS
+leading height overhead PASS
+height slack PASS
+log A overhead PASS
+accuracy slack PASS
+Number of exact checks: 22
+log2(log2(C)) = 9281.188922477363207956682391783431285764720749802075743796788045814473
+Lower bound for ratio log(C)/log(AH*) > 1.034999999969689270074901292449420160103844564987099333854908219518504
+01-prime-scale strict double tower bracket 335515408997 335515408998 PASS
+02-board-and-rank strict double tower bracket 161069 161070 PASS
+03-first-prime-group strict double tower bracket 161036 161037 PASS
+04-stride-gap-subdivision strict double tower bracket 149875 149876 PASS
+05-support-width strict double tower bracket 55266 55267 PASS
+06-height-and-precision strict double tower bracket 9291 9292 PASS
+07-lower-prime-scale strict double tower bracket 9281 9282 PASS

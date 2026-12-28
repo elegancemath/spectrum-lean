@@ -1,0 +1,13 @@
+{
+  "start_utc": "2026-12-28T08:01:06.460611+00:00",
+  "argv": [
+    "lean4lean",
+    "-v",
+    "--config:recDepth=2000000",
+    "Finite25.Base"
+  ],
+  "finish_utc": "2026-12-28T08:01:12.564390+00:00",
+  "seconds": 6.104,
+  "exit": 0,
+  "linux_maxrss_kib": 3989036
+}

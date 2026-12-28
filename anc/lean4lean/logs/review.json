@@ -1,0 +1,15 @@
+{
+  "start_utc": "2026-12-28T07:54:58.430374+00:00",
+  "argv": [
+    "lean",
+    "-j2",
+    "-s65536",
+    "-o",
+    "ReviewChecks.olean",
+    "ReviewChecks.lean"
+  ],
+  "finish_utc": "2026-12-28T07:55:10.261842+00:00",
+  "seconds": 11.832,
+  "exit": 0,
+  "linux_maxrss_kib": 5143744
+}

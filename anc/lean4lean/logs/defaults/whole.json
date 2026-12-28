@@ -1,0 +1,13 @@
+{
+  "start_utc": "2026-12-28T07:55:04.836571+00:00",
+  "argv": [
+    "lean4lean",
+    "--fresh",
+    "-v",
+    "Paper"
+  ],
+  "finish_utc": "2026-12-28T08:00:43.029842+00:00",
+  "seconds": 338.193,
+  "exit": 1,
+  "linux_maxrss_kib": 4560240
+}

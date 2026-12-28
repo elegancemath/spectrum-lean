@@ -1,0 +1,1978 @@
+--- a/OAI/NumberTheory/Transcendence/Curves/Continuation/Conclusion.lean
++++ b/OAI/NumberTheory/Transcendence/Curves/Continuation/Conclusion.lean
+@@ -1,2 +1,4 @@
++-- Adapted from openai/math for Spectrum and ELEGANCE, December 2026.
++-- See NOTICE.md and origin/sources.tsv for the base revision and changes.
+ module
+ 
+@@ -129,3 +131,54 @@
+     linarith only [hk, show k0 ≤ k from le_max_left ..]
+ 
++
++theorem finiteContinuation [KernelClaim] (R k0 : ℝ) (hR : 100 ≤ R) (hk0 : 1 ≤ k0)
++    (t : ℕ) (X : ℝ) (hlarge : 1000 * overhead (4 * R) * (t+1) ≤ X)
++    (hprec : 1000 * max k0 (overhead (4 * R)) * 2^t ≤ X) (hx : 4 ≤ X) :
++    let k := max k0 (overhead (4 * R))
++    ∀ (m : ℕ) (_ : X^20 ≤ m)
++        {A : Finset ℂ} (_ : Geometry A R)
++        {ι ι' ι'' : Type} [Fintype ι] [DecidableEq ι] [Fintype ι'] [DecidableEq ι']
++        (s : System A ι) (z : ℕ → U A) (_ : Chain R (exp (-1000*k)) t z)
++        (a : Matrix ι ι' ℂ) (b : Matrix ι'' ι ℂ),
++        (Fintype.card ι : ℝ) ≤ Real.exp (m / X^20) →
++        (∀ {x y}, Edge (Real.exp (X^20)) x y → MatSmall (m / X^20) (s.T (direct x y))) →
++        MatSmall (m / X^20) a →
++        MatSmall (m / X^20) b →
++        HasModel ((20*k*2^t+4) * m) (-X * m) (Fintype.card ι * (m : ℝ) / X) (-k0 * m)
++          {g | ∃ p : πpath (z 0) (z t), Short (4 * R) ⌈X^20⌉₊ p ∧ g = b * s.T p * a}
++          ((z 0 : ℂ) - z t) (b * s.T (path t z) * a) (s.fullG m t z a b) := by
++  intro k
++  have hk : 1 ≤ k := hk0.trans (le_max_left ..)
++  intro m hm A hg ι ι' ι'' _ _ _ _ s z hz a b hd hs ha hb
++  have huge : 1 ≤ X^20 := one_le_pow₀ (by linarith only [hx])
++  have control : s.Control (exp (X^20)) (2 * (m / X^20)) := by
++    intro x y h
++    rw [two_mul, Real.exp_add]
++    exact (hs h).op.trans (mul_le_mul_of_nonneg_right hd (Real.exp_nonneg _))
++  have hle : R ≤ 4 * R := by linarith only [hR]
++  obtain ⟨g⟩ := s.exists_backwardGauge (hg.mono hle)
++    ((hz.inCore le_rfl).mono hg.pos hle) hlarge hm control
++  have c : Course R k t z := ⟨hg.one_le, le_max_right .., hz⟩
++  have hl : (len m t : ℝ) = 2^t * m := by rw [len_eq]; push_cast; rfl
++  have modeled := (c.raw g).model (c.localized g) c.journey (huge.trans hm)
++    (by rw [hl, ← mul_assoc]; exact mul_le_mul_of_nonneg_right hprec (by positivity))
++    (c.rank g)
++  rw [c.raw_eval] at modeled
++  have overhead_le :
++      m / X^20 + m / X^20 + log (Fintype.card ι) + log (Fintype.card ι) ≤ 4 * m := by
++    have hf : m / X^20 ≤ m := div_le_self (by positivity) huge
++    have hlog : log (Fintype.card ι) ≤ m := by
++      rcases (Nat.cast_nonneg (α := ℝ) (Fintype.card ι)).eq_or_lt with h|h
++      · rw [← h, Real.log_zero]; exact Nat.cast_nonneg _
++      exact ((Real.log_le_iff_le_exp h).mpr hd).trans hf
++    linarith only [hf, hlog]
++  refine (modeled.transform ha hb overhead_le ?_).mono ?_ ?_ le_rfl ?_
++  · rintro _ ⟨p, hp, rfl⟩
++    exact ⟨p, hp, rfl⟩
++  · rw [hl, add_mul, ← mul_assoc]
++  · linarith only [mul_le_mul_of_nonneg_right hx (Nat.cast_nonneg m)]
++  · rw [← add_mul]
++    apply mul_le_mul_of_nonneg_right _ (by positivity)
++    linarith only [hk, show k0 ≤ k from le_max_left ..]
++
+ end OAI.NumberTheory.Transcendence.Curves.Continuation
+--- a/OAI/NumberTheory/Transcendence/Exponential/Braid/Channel.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Braid/Channel.lean
+@@ -1,2 +1,6 @@
++-- Adapted from openai/math for Spectrum and ELEGANCE, December 2026.
++-- See NOTICE.md and origin/sources.tsv for the base revision and changes.
++-- ELEGANCE J28, 26 December 2026. Revised geometry, precision and quantitative parameters.
++-- ELEGANCE J22. 2026-12-26. Tightened Braid width, rank, mesh and board scale.
+ module
+ 
+@@ -245,12 +249,13 @@
+ namespace Regime
+ 
+-theorem width : Width (P.layout g).supp 100 := by
+-  refine ((width_polygon (n := 4) ![g.o, g.t, g.a, g.b, g.w]).subset
++theorem width22 : Width (P.layout g).supp (41/8) := by
++  refine ((width_polygon (n := 4) ![g.o, g.w, g.a, g.b, g.t]).subset
+     ((P.supp_layout g).trans ?_)).mono ?_
+   · simp [Set.insert_subset_iff]
+   · simp [semiPerim, Fin.sum_univ_succ]
+-    rw [dist_comm g.t g.a, dist_comm g.b g.w]
+-    linarith only [R.dist_ab, R.dist_at, R.dist_wb, R.dist_wt, R.dist_ot_le,
+-      dist_triangle g.w g.t g.o, dist_comm g.o g.t]
++    rw [dist_comm g.o g.w, dist_comm g.t g.o]
++    linarith only [R.narrow, R.dist_wa, R.dist_ab, R.dist_bt]
++
++theorem width : Width (P.layout g).supp 100 := R.width22.mono (by norm_num)
+ 
+ theorem quad : Width {g.o, g.r, g.b, g.t} g.wb := by
+@@ -292,5 +297,5 @@
+ /-! ## Assessing the discount
+ 
+-* The reset triangle discount on D gives gain ≥ s^-5.
++* The reset triangle discount on D gives gain ≥ s^-5/100.
+ * The follower detour excess costs ≤ 2000 τ.
+ * For the main rates, first charge all of I at wb, then the followers
+@@ -304,14 +309,11 @@
+ 
+ private theorem gain :
+-    (s : ℝ)^(-5 : ℤ) ≤ (g.wb - g.wr) * logCard L.D := by
+-  calc
+-    _ = delta s / (s : ℝ)^2 := by
+-      rw [delta, zpow_neg, zpow_ofNat, show 5 = (3:ℕ)+2 from rfl, pow_add, mul_inv,
+-        div_eq_mul_inv]
+-    _ = (delta s * P.h^2) * (P.N / (s : ℝ)^2) := by
+-      rw [← mul_div_assoc, mul_assoc, R.sq_mul, mul_one]
+-    _ ≤ (delta s * P.h^2) * logCard L.D :=
+-      mul_le_mul_of_nonneg_left H.saving (mul_nonneg delta_nonneg (sq_nonneg _))
+-    _ ≤ _ := mul_le_mul_of_nonneg_right (by linarith only [R.gap]) (logCard_nonneg _)
++    (s : ℝ)^(-5 : ℤ) / 100 ≤ (g.wb - g.wr) * logCard L.D := by
++  have a : (s : ℝ)^(-5 : ℤ) = (delta s * P.h^2) * (P.N / (s : ℝ)^2) := by
++    rw [← mul_div_assoc, mul_assoc, R.sq_mul, mul_one,delta, zpow_neg, zpow_ofNat,
++        show 5 = (3:ℕ)+2 from rfl, pow_add, mul_inv,div_eq_mul_inv]
++  rw [a]
++  linarith only [mul_le_mul_of_nonneg_left H.saving (mul_nonneg (delta_nonneg (s:=s)) (sq_nonneg P.h)),
++    mul_le_mul_of_nonneg_right R.gap (logCard_nonneg L.D)]
+ 
+ omit R in
+@@ -348,5 +350,5 @@
+     P.channel g s L ≤ dist g.o g.t * logCard I +
+       (g.wa - g.wb) * logCard P.A + (g.wb - dist g.o g.t) * P.N +
+-      110 * eps s + 2000 * τ s - (s : ℝ)^(-5 : ℤ) := by
++      110 * eps s + 2000 * τ s - (s : ℝ)^(-5 : ℤ) / 100 := by
+   have hpad : logCard L.C + logCard L.D + L.follow ≤ logCard I + eps s := by
+     rw [Mask.follow, ← add_assoc]
+@@ -366,6 +368,6 @@
+ omit H in
+ private theorem margin :
+-    233 * eps s + 2000 * τ s + (s : ℝ)^(-7 : ℤ) ≤ (s : ℝ)^(-5 : ℤ) := by
+-  have k : 2234 * τ s ≤ (s : ℝ)^(-5 : ℤ) := R.absorb (by norm_num) (by decide)
++    233 * eps s + 2000 * τ s + (s : ℝ)^(-7 : ℤ) ≤ (s : ℝ)^(-5 : ℤ) / 100 := by
++  have k : 223400 * τ s ≤ (s : ℝ)^(-5 : ℤ) := R.absorb (by norm_num) (by decide)
+   have h : (s : ℝ)^(-7 : ℤ) ≤ τ s := zpow_le_zpow_right₀ R.one_le (by decide)
+   linarith only [h, k, R.eps_le_τ]
+--- a/OAI/NumberTheory/Transcendence/Exponential/Braid/Obstruction.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Braid/Obstruction.lean
+@@ -1,3 +1,8 @@
++-- Adapted from openai/math for Spectrum and ELEGANCE, December 2026.
++-- See NOTICE.md and origin/sources.tsv for the base revision and changes.
++-- ELEGANCE J28, 26 December 2026. Revised geometry, precision and quantitative parameters.
++-- ELEGANCE J22. 2026-12-26. Tightened Braid width, rank, mesh and board scale.
+ module
++-- ELEGANCE J19. Modified quantitative bounds, 2026-12-26.
+ 
+ public import OAI.NumberTheory.Transcendence.Exponential.Braid.Spec
+@@ -22,7 +27,7 @@
+ def B (D : ℝ) := (L D)^2
+ 
+-def H (s : ℕ) (D : ℝ) := (s : ℝ)^101 * D
+-
+-def Q (s : ℕ) (D : ℝ) := (s : ℝ)^300 * D
++def H (s : ℕ) (D : ℝ) := (s : ℝ)^4 * D
++
++def Q (s : ℕ) (D : ℝ) := (s : ℝ)^30 * D
+ 
+ structure Scales (s : ℕ) (D : ℝ) : Prop where
+@@ -123,12 +128,12 @@
+     _ ≤ (1 + 10^4) * H s D := by rw [add_mul, one_mul]; gcongr
+     _ ≤ (s : ℝ) * H s D := mul_le_mul_of_nonneg_right (by linarith only [h.big]) h.Hpos.le
+-    _ = (s : ℝ)^102 * D := by rw [H]; ring
+-    _ ≤ (s : ℝ)^279 * D :=
++    _ = (s : ℝ)^5 * D := by rw [H]; ring
++    _ ≤ (s : ℝ)^9 * D :=
+       mul_le_mul_of_nonneg_right (pow_le_pow_right₀ h.one_le (by decide)) h.Dpos.le
+     _ = _ := by rw [Q, θ]; field_simp
+ 
+ theorem height {l : ℝ} (hl : l ≤ L D) :
+-    Real.log 2 + 3*l + 2 * ((s : ℝ)^100 * D) ≤ H s D := by
+-  have b : D ≤ (s : ℝ)^100 * D :=
++    Real.log 2 + 3*l + 2 * ((s : ℝ)^3 * D) ≤ H s D := by
++  have b : D ≤ (s : ℝ)^3 * D :=
+     le_mul_of_one_le_left h.Dpos.le (one_le_pow₀ h.one_le)
+   have k : (6:ℝ) ≤ s := by linarith only [h.big]
+@@ -138,12 +143,12 @@
+ 
+ theorem save_precision {l : ℝ} (hl : l ≤ L D) :
+-    - ((s : ℝ)^2000000 * D) + (s : ℝ)^200 * D + 3*l + 2 ≤ Real.log 2 * -Q s D := by
++    - ((s : ℝ)^44 * D) + (s : ℝ)^4 * D + 3*l + 2 ≤ Real.log 2 * -Q s D := by
+   have a : D ≤ Q s D :=
+     le_mul_of_one_le_left h.Dpos.le (one_le_pow₀ h.one_le)
+-  have b : (s : ℝ)^200 * D ≤ Q s D :=
++  have b : (s : ℝ)^4 * D ≤ Q s D :=
+     mul_le_mul_of_nonneg_right (pow_le_pow_right₀ h.one_le (by decide)) h.Dpos.le
+-  have k : 7 * Q s D ≤ (s : ℝ)^2000000 * D := calc
++  have k : 7 * Q s D ≤ (s : ℝ)^44 * D := calc
+     _ ≤ (s : ℝ) * Q s D := mul_le_mul_of_nonneg_right (by linarith only [h.big]) h.Qpos.le
+-    _ = (s : ℝ)^301 * D := by rw [Q]; ring
++    _ = (s : ℝ)^31 * D := by rw [Q]; ring
+     _ ≤ _ := mul_le_mul_of_nonneg_right (pow_le_pow_right₀ h.one_le (by decide)) h.Dpos.le
+   linarith only [a, b, k, hl.trans h.L_le, h.lo, mul_le_mul_of_nonneg_right log_le_one h.Qpos.le]
+@@ -162,10 +167,10 @@
+ omit h in
+ theorem cut_room :
+-    2 * ((s : ℝ)^(-1000000 : ℤ) * Nat.card P.Msg) +
+-      2 * ((s : ℝ)^(-2000000 : ℤ) * Nat.card P.Msg) ≤ P.cut s := by
++    2 * ((s : ℝ)^(-43 : ℤ) * Nat.card P.Msg) +
++      2 * ((s : ℝ)^(-44 : ℤ) * Nat.card P.Msg) ≤ P.cut s := by
+   rw [cut, ← mul_assoc, ← mul_assoc, ← add_mul]
+   apply mul_le_mul_of_nonneg_right _ (Nat.cast_nonneg _)
+-  linarith only [R.absorb (c := 4) (by norm_num) (by decide : (-1000000:ℤ) < -50000),
+-    R.absorb (c := 4) (by norm_num) (by decide : (-2000000:ℤ) < -50000)]
++  linarith only [R.absorb (c := 4) (by norm_num) (by decide : (-43:ℤ) < -42),
++    R.absorb (c := 4) (by norm_num) (by decide : (-44:ℤ) < -42)]
+ 
+ variable (small : logCard P.Msg ≤ L D)
+@@ -186,5 +191,10 @@
+ 
+ public theorem NoBraid.assemblyStep [Transfer] : NoBraid := by
+-  filter_upwards [eventually_scales] with s hs
++  intro s hfloor
++  have hs : ∀ᶠ D : ℝ in atTop, Scales s D := by
++    filter_upwards [eventually_ge_atTop (1 : ℝ),
++      (tendsto_rpow_atTop (by norm_num : (0:ℝ) < 0.0001)).eventually
++        (eventually_ge_atTop (s : ℝ))] with D lo w
++    exact ⟨by exact_mod_cast hfloor, lo, w⟩
+   filter_upwards [hs] with D h
+   intro n _ P valid S _ _ dim small A C ha hc reach save
+--- a/OAI/NumberTheory/Transcendence/Exponential/Braid/Run.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Braid/Run.lean
+@@ -1,4 +1,10 @@
++-- Adapted from openai/math for Spectrum and ELEGANCE, December 2026.
++-- See NOTICE.md and origin/sources.tsv for the base revision and changes.
++-- ELEGANCE J28, 26 December 2026. Revised geometry, precision and quantitative parameters.
++-- ELEGANCE J22. 2026-12-26. Tightened Braid width, rank, mesh and board scale.
+ module
+-
++-- ELEGANCE J19. Modified quantitative bounds, 2026-12-26.
++
++import Mathlib.Analysis.Complex.ExponentialBounds
+ public import OAI.NumberTheory.Transcendence.Exponential.Braid.Spec
+ public import OAI.NumberTheory.Transcendence.Exponential.Braid.Scene
+@@ -193,5 +199,5 @@
+ structure Regime (g : Scene) (s n : ℕ) : Prop
+     extends P.Valid s n, g.Good P.h (delta s) where
+-  large : 1000000 ≤ (s : ℝ)
++  large : 10000000000 ≤ (s : ℝ)
+ 
+ variable {g : Scene} {s n : ℕ}
+@@ -202,5 +208,5 @@
+ theorem eps_nonneg : 0 ≤ eps s := by rw [eps_eq]; positivity
+ 
+-private theorem ten_le_sqrt (h : P.Valid s n) (hs : 1000000 ≤ (s : ℝ)) :
++private theorem ten_le_sqrt (h : P.Valid s n) (hs : 10000000000 ≤ (s : ℝ)) :
+     10 ≤ √P.N := by
+   have hs' : (1 : ℝ) ≤ s := by linarith
+@@ -213,5 +219,5 @@
+ theorem h_nonneg : 0 ≤ P.h := by unfold h; positivity
+ 
+-theorem valid_h_le (H : P.Valid s n) (hs : 1000000 ≤ (s : ℝ)) :
++theorem valid_h_le (H : P.Valid s n) (hs : 10000000000 ≤ (s : ℝ)) :
+     P.h ≤ 1 / 10 := by
+   rw [h, ← one_div]
+@@ -220,5 +226,5 @@
+ theorem delta_nonneg : 0 ≤ delta s := by unfold delta; positivity
+ 
+-theorem delta_le (hs : 1000000 ≤ (s : ℝ)) : delta s ≤ 1/10 := by
++theorem delta_le (hs : 10000000000 ≤ (s : ℝ)) : delta s ≤ 1/10 := by
+   rw [delta, ← one_div]
+   apply one_div_le_one_div_of_le (by norm_num)
+@@ -226,5 +232,5 @@
+   exact le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) hs' _)
+ 
+-theorem exists_regime (H : P.Valid s n) (hs : 1000000 ≤ (s : ℝ)) :
++theorem exists_regime (H : P.Valid s n) (hs : 10000000000 ≤ (s : ℝ)) :
+     ∃ g : Scene, P.Regime g s n := by
+   obtain ⟨g,hg⟩ := Scene.exists_good P.h_nonneg (P.valid_h_le H hs) delta_nonneg (delta_le hs)
+@@ -355,5 +361,5 @@
+     (f : P.Frame ℂ) (A : P.Rail → Matrix P.Msg I ℂ) (B : P.Rail → Matrix I P.Msg ℂ) :
+     Bill (P.view g) (P.run f (fun w => A w * B w))
+-      (P.aim g + 4000 + dist g.o g.p * (logCard I - logCard P.Msg)) := by
++      (P.aim g + 22 + dist g.o g.p * (logCard I - logCard P.Msg)) := by
+   apply Bill.mono
+   · apply Bill.send (P.has_w g) g.o
+@@ -385,5 +391,5 @@
+ /-- Uniform moderate price bound. -/
+ theorem crude (f : P.Frame ℂ) (G : P.Gate ℂ) :
+-    Bill (P.view g) (P.run f G) (P.aim g + 4000) := by
++    Bill (P.view g) (P.run f G) (P.aim g + 22) := by
+   simpa using R.rough_factor f G (fun _ => 1)
+ 
+@@ -391,9 +397,16 @@
+ The factorization may depend on both rail controls arbitrarily. -/
+ theorem rough_drop {I : Type} [Fintype I]
+-    (tiny : logCard I ≤ logCard P.Msg - 50000 * Real.log s)
++    (tiny : logCard I ≤ logCard P.Msg - 42 * Real.log s)
+     (f : P.Frame ℂ) (A : P.Rail → Matrix P.Msg I ℂ) (B : P.Rail → Matrix I P.Msg ℂ) :
+-    Bill (P.view g) (P.run f (fun w => A w * B w)) (P.aim g - 10000 * Real.log s) := by
++    Bill (P.view g) (P.run f (fun w => A w * B w)) (P.aim g - 41 * Real.log s) := by
+   refine (R.rough_factor f A B).mono ?_
+-  have hlog : 1 ≤ Real.log s := one_le_log (by linarith only [R.large])
++  have hlog : 23 ≤ Real.log s := by
++    have hv : (2:ℝ)^166 ≤ (s:ℝ)^5 :=
++      le_trans (by norm_num : (2:ℝ)^166 ≤ (10000000000:ℝ)^5)
++        (pow_le_pow_left₀ (by norm_num) R.large 5)
++    have hl := Real.log_le_log (by positivity) hv
++    rw [Real.log_pow, Real.log_pow] at hl
++    push_cast at hl
++    linarith only [hl, Real.log_two_gt_d9]
+   have ht : logCard I - logCard P.Msg ≤ 0 := by linarith only [hlog, tiny]
+   linarith only [mul_le_mul_of_nonpos_right R.op ht, hlog, tiny]
+@@ -402,6 +415,6 @@
+ including the convention log(0)=0. -/
+ theorem rank_tiny {r : ℝ} (hr : 0 ≤ r)
+-    (h : r ≤ (s : ℝ)^(-50000 : ℤ) * Nat.card P.Msg) :
+-    logCard (Fin ⌊r⌋₊) ≤ logCard P.Msg - 50000 * Real.log s := by
++    (h : r ≤ (s : ℝ)^(-42 : ℤ) * Nat.card P.Msg) :
++    logCard (Fin ⌊r⌋₊) ≤ logCard P.Msg - 42 * Real.log s := by
+   have hs := R.pos
+   have hm := Nat.cast_pos (α := ℝ) |>.mpr (Nat.card_pos (α := P.Msg))
+@@ -410,5 +423,5 @@
+   · rw [h0, Nat.cast_zero, Real.log_zero, sub_nonneg]
+     calc
+-      50000 * Real.log s ≤ (s : ℝ) * s := by
++      42 * Real.log s ≤ (s : ℝ) * s := by
+         gcongr
+         · linarith only [R.large]
+@@ -424,5 +437,5 @@
+ 
+ /-- Absorb a constant in the power of the outer parameter. -/
+-theorem absorb {c : ℝ} (hc : c ≤ 1000000) {a b : ℤ} (e : a < b) :
++theorem absorb {c : ℝ} (hc : c ≤ 10000000000) {a b : ℤ} (e : a < b) :
+     c * (s : ℝ)^a ≤ (s : ℝ)^b := by
+   calc
+@@ -440,25 +453,25 @@
+ 
+ private theorem merge_exp :
+-    Real.exp (-( (s : ℝ)^(-7 : ℤ) / 100)) +
+-      Real.exp (-(10000 * Real.log s / 100)) ≤
+-        Real.exp (-( (s : ℝ)^(-8 : ℤ) / 100)) := by
++    Real.exp (-( (s : ℝ)^(-7 : ℤ) / (41/8))) +
++      Real.exp (-(41 * Real.log s / (41/8))) ≤
++        Real.exp (-( (s : ℝ)^(-8 : ℤ) / (41/8))) := by
+   have hs := R.pos
+   have h0 : (s : ℝ)^(-7 : ℤ) ≤ 1 := (zpow_le_zpow_right₀ R.one_le
+     (by decide : (-7:ℤ) ≤ 0)).trans_eq (zpow_zero _)
+-  have h1 := exp_neg_bound (x := (s : ℝ)^(-7 : ℤ) / 100)
++  have h1 := exp_neg_bound (x := (s : ℝ)^(-7 : ℤ) / (41/8))
+     (by positivity) (by linarith only [h0])
+-  have h2 : -(10000 * Real.log s / 100) = Real.log ((s : ℝ)^(-100 : ℤ)) := by
++  have h2 : -(41 * Real.log s / (41/8)) = Real.log ((s : ℝ)^(-8 : ℤ)) := by
+     rw [Real.log_zpow]
+     push_cast
+     ring
+   rw [h2, Real.exp_log (by positivity)]
+-  linarith only [h1, Real.add_one_le_exp (-( (s : ℝ)^(-8 : ℤ) / 100)),
+-    R.absorb (c := 400) (by norm_num) (by decide : (-100:ℤ) < -7),
++  linarith only [h1, Real.add_one_le_exp (-( (s : ℝ)^(-8 : ℤ) / (41/8))),
++    R.absorb (c := 400) (by norm_num) (by decide : (-8:ℤ) < -7),
+     R.absorb (c := 4) (by norm_num) (by decide : (-8:ℤ) < -7)]
+ 
+ omit R in
+ private theorem pulled (w d : ℝ) :
+-    (2 : ℝ)^(((w - d) / Real.log 2) / 100) =
+-      Real.exp (w/100) * Real.exp (-(d/100)) := by
++    (2 : ℝ)^(((w - d) / Real.log 2) / (41/8)) =
++      Real.exp (w/(41/8)) * Real.exp (-(d/(41/8))) := by
+   rw [← Real.exp_add, Real.rpow_def_of_pos (by norm_num)]
+   congr 1
+@@ -467,10 +480,10 @@
+ 
+ /-- Absorb a deeply discounted error into a mildly discounted tensor. -/
+-theorem merge (hw : Width (P.layout g).supp 100) {F H : P.Panel → ℂ}
++theorem merge (hw : Width (P.layout g).supp (41/8)) {F H : P.Panel → ℂ}
+     (hf : Bill (P.view g) F (P.aim g - (s : ℝ)^(-7 : ℤ)))
+-    (hh : Bill (P.view g) H (P.aim g - 10000 * Real.log s)) :
++    (hh : Bill (P.view g) H (P.aim g - 41 * Real.log s)) :
+     Bill (P.view g) (F + H) (P.aim g - (s : ℝ)^(-8 : ℤ)) := by
+   let T (b : Bool) := if b then F else H
+-  let d (b : Bool) := if b then (s : ℝ)^(-7 : ℤ) else 10000 * Real.log s
++  let d (b : Bool) := if b then (s : ℝ)^(-7 : ℤ) else 41 * Real.log s
+   have h (b) : TP (P.layout g) (T b) ((P.aim g - d b) / Real.log 2) := by
+     cases b
+--- a/OAI/NumberTheory/Transcendence/Exponential/Braid/Sample.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Braid/Sample.lean
+@@ -1,3 +1,8 @@
++-- Adapted from openai/math for Spectrum and ELEGANCE, December 2026.
++-- See NOTICE.md and origin/sources.tsv for the base revision and changes.
++-- ELEGANCE J28, 26 December 2026. Revised geometry, precision and quantitative parameters.
++-- ELEGANCE J22. 2026-12-26. Tightened Braid width, rank, mesh and board scale.
+ module
++-- ELEGANCE J19. Modified quantitative bounds, 2026-12-26.
+ 
+ public import OAI.NumberTheory.Transcendence.Exponential.Braid.Product
+@@ -216,5 +221,5 @@
+ 
+ /-- Generous rank-error budget. -/
+-def cut (P : Shape) (s : ℕ) := (s : ℝ)^(-50000 : ℤ) * Nat.card P.Msg
++def cut (P : Shape) (s : ℕ) := (s : ℝ)^(-42 : ℤ) * Nat.card P.Msg
+ 
+ namespace Regime
+@@ -227,5 +232,5 @@
+ 
+ theorem packet_crude (f : P.Frame ℂ) (H : P.Gate ℂ) {B : ℝ} (hB : 0 ≤ B) :
+-    P.run f H ∈ packet (P.layout g) B ((P.aim g + 4000) / Real.log 2) := by
++    P.run f H ∈ packet (P.layout g) B ((P.aim g + 22) / Real.log 2) := by
+   let G : P.Gate Poly := fun w => (H w).map free
+   have he : spec G actual = H := funext (fun _ => actual_mat _)
+@@ -244,5 +249,5 @@
+ theorem rough_rank (f : P.Frame ℂ) {H : P.Gate ℂ} (hc : r ≤ P.cut s)
+     (h : ∀ w, LowRank r (H w)) :
+-    Bill (P.view g) (P.run f H) (P.aim g - 10000 * Real.log s) := by
++    Bill (P.view g) (P.run f H) (P.aim g - 41 * Real.log s) := by
+   have hr := (h Classical.ofNonempty).nonneg
+   choose A B e using fun w => (h w).factor_fin
+@@ -284,5 +289,5 @@
+   · intro σ f
+     rw [spec_add, m, P.run_add]
+-    exact R.merge R.width (D.price R _ f) (R.rough_rank f hc (lowG σ))
++    exact R.merge R.width22 (D.price R _ f) (R.rough_rank f hc (lowG σ))
+ 
+ end Regime
+@@ -301,5 +306,5 @@
+ 
+ theorem crude_price :
+-    (P.aim g + 4000) / Real.log 2 ≤ P.benchmark g + 10000 := by
++    (P.aim g + 22) / Real.log 2 ≤ P.benchmark g + 10000 := by
+   rw [benchmark, add_div, add_le_add_iff_left, div_le_iff₀ (by positivity)]
+   linarith only [half_le_log]
+--- a/OAI/NumberTheory/Transcendence/Exponential/Braid/Scene.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Braid/Scene.lean
+@@ -1,2 +1,5 @@
++-- Adapted from openai/math for Spectrum and ELEGANCE, December 2026.
++-- See NOTICE.md and origin/sources.tsv for the base revision and changes.
++-- ELEGANCE J28, 26 December 2026. Revised geometry, precision and quantitative parameters.
+ module
+ 
+@@ -53,4 +56,5 @@
+ structure Good (h d : ℝ) : Prop where
+   dist_ot_le : dist g.o g.t ≤ 5
++  narrow : dist g.w g.o + dist g.o g.t ≤ 21/4
+   dist_wt : dist g.w g.t = 5
+   dist_wa : dist g.w g.a = 3
+@@ -65,9 +69,9 @@
+     ≤ dist g.o g.t + 100 * h^2
+   split : dist g.o g.r + dist g.r g.b = dist g.o g.b
+-  gap : g.wr + d * h^2 ≤ g.wb
++  gap : g.wr + d * h^2 / 100 ≤ g.wb
+   detour : dist g.a g.r + dist g.r g.t ≤ 2 + 50 * d^2 * h^2
+   op : 1 ≤ dist g.o g.p
+   rough : dist g.o g.p + dist g.p g.t = dist g.o g.t
+-  rough_fee : dist g.w g.o + dist g.o g.p + dist g.p g.a ≤ 3 + 300 * h^2
++  rough_fee : dist g.w g.o + dist g.o g.p + dist g.p g.a ≤ 3 + (117/64) * h^2
+ 
+ theorem chord_le_wa : dist g.o g.t ≤ g.wa := by
+@@ -98,5 +102,5 @@
+ 
+ theorem Good.rough_fee_b (H : g.Good h d) :
+-    dist g.w g.o + dist g.o g.p + dist g.p g.b ≤ 4 + 300 * h^2 := by
++    dist g.w g.o + dist g.o g.p + dist g.p g.b ≤ 4 + (117/64) * h^2 := by
+   linarith only [H.rough_fee, H.dist_ab, dist_triangle g.p g.a g.b]
+ 
+@@ -141,5 +145,5 @@
+ 
+ private theorem secant_four (hh2 : h^2 ≤ 1/100) :
+-    1 + 4 * h^2 ≤ secant (4*h) := by
++    1 + 1/10 * h^2 ≤ secant ((1/2)*h) := by
+   apply Real.le_sqrt_of_sq_le
+   linarith only [sq_nonneg h, mul_le_mul_of_nonneg_right hh2 (sq_nonneg h)]
+@@ -149,33 +153,33 @@
+     (hd : 0 ≤ d) (hd' : d ≤ 1/10) : ∃ g : Scene, g.Good h d := by
+   let g : Scene := {
+-    o := pt 0 (-12*h)
++    o := pt 0 (-(3/2)*h)
+     t := pt 4 0
+     w := pt (-1) 0
+     a := pt 2 0
+     b := pt 3 0
+-    r := pt (3-d) (-4*d*h)
+-    u := pt 2 (-6*h)
+-    v := pt 3 (-3*h)
+-    p := pt 1 (-9*h)
++    r := pt (3-d) (-(1/2)*d*h)
++    u := pt 2 (-(3/4)*h)
++    v := pt 3 (-(3/8)*h)
++    p := pt 1 (-(9/8)*h)
+   }
+-  have ot : dist g.o g.t = 4 * secant (3*h) := slope_dist (by norm_num) (by ring)
+-  have ou : dist g.o g.u = 2 * secant (3*h) := slope_dist (by norm_num) (by ring)
+-  have uv : dist g.u g.v = 1 * secant (3*h) := slope_dist (by norm_num) (by ring)
+-  have vt : dist g.v g.t = 1 * secant (3*h) := slope_dist (by norm_num) (by ring)
+-  have op : dist g.o g.p = 1 * secant (3*h) := slope_dist (by norm_num) (by ring)
+-  have pt' : dist g.p g.t = 3 * secant (3*h) := slope_dist (by norm_num) (by ring)
+-  have ob : dist g.o g.b = 3 * secant (4*h) := slope_dist (by norm_num) (by ring)
+-  have orb : dist g.o g.r = (3-d) * secant (4*h) :=
++  have ot : dist g.o g.t = 4 * secant ((3/8)*h) := slope_dist (by norm_num) (by ring)
++  have ou : dist g.o g.u = 2 * secant ((3/8)*h) := slope_dist (by norm_num) (by ring)
++  have uv : dist g.u g.v = 1 * secant ((3/8)*h) := slope_dist (by norm_num) (by ring)
++  have vt : dist g.v g.t = 1 * secant ((3/8)*h) := slope_dist (by norm_num) (by ring)
++  have op : dist g.o g.p = 1 * secant ((3/8)*h) := slope_dist (by norm_num) (by ring)
++  have pt' : dist g.p g.t = 3 * secant ((3/8)*h) := slope_dist (by norm_num) (by ring)
++  have ob : dist g.o g.b = 3 * secant ((1/2)*h) := slope_dist (by norm_num) (by ring)
++  have orb : dist g.o g.r = (3-d) * secant ((1/2)*h) :=
+     slope_dist (by linarith only [hd']) (by ring)
+-  have rb : dist g.r g.b = d * secant (4*h) := slope_dist hd (by ring)
+-  have oa : dist g.o g.a = 2 * secant (6*h) := slope_dist (by norm_num) (by ring)
+-  have ar : dist g.a g.r ≤ 1 - d + 16*d^2*h^2 :=
++  have rb : dist g.r g.b = d * secant ((1/2)*h) := slope_dist hd (by ring)
++  have oa : dist g.o g.a = 2 * secant ((3/4)*h) := slope_dist (by norm_num) (by ring)
++  have ar : dist g.a g.r ≤ 1 - d + (1/4)*d^2*h^2 :=
+     cap_dist (by linarith only [hd']) (by positivity) (by ring)
+-  have rt : dist g.r g.t ≤ 1 + d + 16*d^2*h^2 :=
++  have rt : dist g.r g.t ≤ 1 + d + (1/4)*d^2*h^2 :=
+     cap_dist (by linarith only [hd]) (by positivity) (by ring)
+-  have wo : dist g.w g.o = 1 * secant (12*h) := slope_dist (by norm_num) (by ring)
+-  have pa : dist g.p g.a = 1 * secant (9*h) := slope_dist (by norm_num) (by ring)
++  have wo : dist g.w g.o = 1 * secant ((3/2)*h) := slope_dist (by norm_num) (by ring)
++  have pa : dist g.p g.a = 1 * secant ((9/8)*h) := slope_dist (by norm_num) (by ring)
+   have bt : dist g.b g.t = 1 := flat (by norm_num) (by ring)
+-  obtain ⟨h3, h3'⟩ := secant_bounds (3*h)
++  obtain ⟨h3, h3'⟩ := secant_bounds ((3/8)*h)
+   have hn := sq_nonneg h
+   have hh2 : h^2 ≤ 1/100 := by nlinarith only [hh, hh']
+@@ -185,4 +189,5 @@
+   refine ⟨g, {
+     dist_ot_le := ?_
++    narrow := ?_
+     dist_wt := flat (by norm_num) (by ring)
+     dist_wa := flat (by norm_num) (by ring)
+@@ -203,7 +208,8 @@
+   }⟩
+   · linarith only [ot, h3', hh2]
++  · linarith only [wo, ot, h3', (secant_bounds ((3/2)*h)).2, hh2]
+   · rw [oa, rb, ot, bt]
+-    linarith only [h3, (secant_bounds (6*h)).2, ar,
+-      mul_le_mul_of_nonneg_left (secant_bounds (4*h)).2 hd, hn, dh₂, dh₃]
++    linarith only [h3, (secant_bounds ((3/4)*h)).2, ar,
++      mul_le_mul_of_nonneg_left (secant_bounds ((1/2)*h)).2 hd, hn, dh₂, dh₃]
+   · unfold wr wb perim3
+     rw [orb, ob, bt]
+@@ -211,5 +217,5 @@
+   · linarith only [ar, rt, mul_nonneg (sq_nonneg d) hn]
+   · rw [wo, op, pa]
+-    linarith only [(secant_bounds (12*h)).2, h3', (secant_bounds (9*h)).2, hn]
++    linarith only [(secant_bounds ((3/2)*h)).2, h3', (secant_bounds ((9/8)*h)).2, hn]
+ 
+ end Scene
+--- a/OAI/NumberTheory/Transcendence/Exponential/Braid/Spec.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Braid/Spec.lean
+@@ -1,3 +1,8 @@
++-- Adapted from openai/math for Spectrum and ELEGANCE, December 2026.
++-- See NOTICE.md and origin/sources.tsv for the base revision and changes.
++-- ELEGANCE J28, 26 December 2026. Revised geometry, precision and quantitative parameters.
++-- ELEGANCE J22. 2026-12-26. Tightened Braid width, rank, mesh and board scale.
+ module
++-- ELEGANCE J19. Modified quantitative bounds, 2026-12-26.
+ 
+ public import OAI.NumberTheory.Transcendence.Exponential.Braid.Clean
+@@ -109,20 +114,20 @@
+ assumptions of cheap arithmetic, reference success, and clean embeddings. -/
+ def NoBraid : Prop :=
+-  ∀ᶠ s : ℕ in atTop, ∀ᶠ D : ℝ in atTop,
++  ∀ s : ℕ, 10^10 ≤ s → ∀ᶠ D : ℝ in atTop,
+     ∀ (n : ℕ) [NeZero n] (P : Shape), P.Valid s n →
+     ∀ (S : Type) [Fintype S] [Nonempty S], Nat.card S = Nat.card P.Msg →
+       logCard S ≤ D ^ (0.0001 : ℝ) →
+     ∀ (A : P.X → Matrix S S qbar) (B : P.Y → Matrix S S qbar),
+-      affineHeight (fun i : P.X × S × S => A i.1 i.2.1 i.2.2) ≤ (s : ℝ)^100 * D →
+-      affineHeight (fun i : P.Y × S × S => B i.1 i.2.1 i.2.2) ≤ (s : ℝ)^100 * D →
+-      P.Reach ((s : ℝ) ^ (-1000000 : ℤ) * Nat.card S) (-(D ^ (0.1 : ℝ)))
++      affineHeight (fun i : P.X × S × S => A i.1 i.2.1 i.2.2) ≤ (s : ℝ)^3 * D →
++      affineHeight (fun i : P.Y × S × S => B i.1 i.2.1 i.2.2) ≤ (s : ℝ)^3 * D →
++      P.Reach ((s : ℝ) ^ (-43 : ℤ) * Nat.card S) (-(D ^ (0.1 : ℝ)))
+         (fun x => (A x).map (↑)) (fun y => (B y).map (↑)) →
+       ¬ Often (1 / s) (fun σ =>
+         let a x := (A x).map (fun z => (σ z : ℂ))
+         let b y := (B y).map (fun z => (σ z : ℂ))
+-        (∀ x, MatSmall ((s : ℝ)^200 * D) (a x)) ∧
+-        (∀ y, MatSmall ((s : ℝ)^200 * D) (b y)) ∧
++        (∀ x, MatSmall ((s : ℝ)^4 * D) (a x)) ∧
++        (∀ y, MatSmall ((s : ℝ)^4 * D) (b y)) ∧
+         CleanNear s n (logCard P.A) P.N
+-          ((s : ℝ) ^ (-2000000 : ℤ) * Nat.card S) (-((s : ℝ)^2000000 * D)) a b)
++          ((s : ℝ) ^ (-44 : ℤ) * Nat.card S) (-((s : ℝ)^44 * D)) a b)
+ 
+ end OAI.NumberTheory.Transcendence.Exponential.Braid
+--- a/OAI/NumberTheory/Transcendence/Exponential/Displacement/Schedule.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Displacement/Schedule.lean
+@@ -1,3 +1,9 @@
++-- Adapted from openai/math for Spectrum and ELEGANCE, December 2026.
++-- See NOTICE.md and origin/sources.tsv for the base revision and changes.
++-- ELEGANCE J28, 26 December 2026. Revised geometry, precision and quantitative parameters.
++-- ELEGANCE J22. 2026-12-26. Tightened Braid width, rank, mesh and board scale.
++-- ELEGANCE J21. Modified quantitative scales and constants, 2026-12-26.
+ module
++-- ELEGANCE J19. Modified quantitative bounds, 2026-12-26.
+ 
+ public import OAI.NumberTheory.Transcendence.Exponential.Displacement.Code
+@@ -278,7 +284,7 @@
+ private lemma boardModel (S : H.Schedule) (C : ℕ)
+     (he : H.e ≤ C)
+-    (hL : S.L = S.board.s ^ 100000000) (hl : S.L ≤ S.b)
+-    (hs : 10^1000 ≤ S.stride) (hs' : S.stride ≤ S.b) (hb : S.b ≤ S.s ^ C)
+-    (hg : Fintype.card (Coord ι ν) * ((S.N+1)*H.dBase) * (S.s^100 + 1) ≤ S.J)
++    (hL : S.L = S.board.s ^ 92) (hl : S.L ≤ S.b)
++    (hs : 10^10 ≤ S.stride) (hs' : S.stride ≤ S.b) (hb : S.b ≤ S.s ^ C)
++    (hg : Fintype.card (Coord ι ν) * ((S.N+1)*H.dBase) * (S.s^31 + 1) ≤ S.J)
+     (hw : (2*H.e^2+H.e) * H.dim (H.deg S.J S.N) ≤ S.b)
+     (ht : ∀ l ≤ S.N, ∀ i w j, |(H.mat S.J S.N l i w j : ℝ)| ≤ Real.exp S.b) :
+@@ -318,7 +324,7 @@
+     simp [ArgB, Nat.card_eq_fintype_card, dim]
+ 
+-private lemma exists_schedule_aux (stride : ℕ) (hp : 0 < stride) (hs : 10^1000 ≤ stride)
++private lemma exists_schedule_aux (stride : ℕ) (hp : 0 < stride) (hs : 10^10 ≤ stride)
+     (L : ℕ → ℕ) (hl : Grows L) (hLp : ∀ s, 0 < s → 0 < L s)
+-    (hL : ∀ s, L s = s ^ 100000000)
++    (hL : ∀ s, L s = s ^ 92)
+     (D : ℕ) (r : ℕ → ℕ) (hr : ∀ f, Grows f → Grows (fun s => r (f s))) :
+     ∃ C, D ≤ C ∧ ∀ᶠ s in atTop, ∃ S : H.Schedule,
+@@ -328,5 +334,5 @@
+   let N s := L s * stride + 2*H.e
+   let delta s := (N s + 1) * H.dBase
+-  let J s := Fintype.card (Coord ι ν) * delta s * (s ^ 100 + 1)
++  let J s := Fintype.card (Coord ι ν) * delta s * (s^31 + 1)
+   let width s := (2*H.e^2+H.e) * H.dim (H.deg (J s) (N s))
+   have hn : Grows N := (hl.mul (.const _)).add (.const _)
+@@ -371,6 +377,6 @@
+       S.board.s = s ∧ S.board.Model C H.e (H.dim S.J) (H.dim (H.deg S.J S.N)) ∧
+       r S.J ≤ S.b ∧ (S.b:ℝ) < Real.exp s :=
+-  H.exists_schedule_aux (10^1000) (pow_pos (by decide) _) le_rfl
+-    (fun s => s ^ 100000000) (Grows.base.pow _) (fun _ hs => pow_pos hs _) (fun _ => rfl)
++  H.exists_schedule_aux (10^10) (pow_pos (by decide) _) le_rfl
++    (fun s => s ^ 92) (Grows.base.pow _) (fun _ hs => pow_pos hs _) (fun _ => rfl)
+     D r hr
+ 
+--- a/OAI/NumberTheory/Transcendence/Exponential/Instructions/Defs.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Instructions/Defs.lean
+@@ -1,2 +1,4 @@
++-- Adapted from openai/math for Spectrum and ELEGANCE, December 2026.
++-- See NOTICE.md and origin/sources.tsv for the base revision and changes.
+ module
+ 
+@@ -151,5 +153,5 @@
+ `D` (arithmetic height scale) large. -/
+ def NoColumn : Prop :=
+-  ∀ᶠ s : ℕ in atTop, ∀ B : Probe.Board, s = B.s → B.Valid →
++  ∀ s : ℕ, 10^10 ≤ s → ∀ B : Probe.Board, s = B.s → B.Valid →
+     ∀ (β : qbar) (wtMax : ℕ), ∀ᶠ D : ℝ in atTop, ∀ C : Columns B,
+       ¬ C.Valid β wtMax D
+--- a/OAI/NumberTheory/Transcendence/Exponential/Instructions/Obstruction.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Instructions/Obstruction.lean
+@@ -1,3 +1,8 @@
++-- Adapted from openai/math for Spectrum and ELEGANCE, December 2026.
++-- See NOTICE.md and origin/sources.tsv for the base revision and changes.
++-- ELEGANCE J28, 26 December 2026. Revised geometry, precision and quantitative parameters.
++-- ELEGANCE J22. 2026-12-26. Tightened Braid width, rank, mesh and board scale.
+ module
++-- ELEGANCE J19. Modified quantitative bounds, 2026-12-26.
+ 
+ public import OAI.NumberTheory.Transcendence.Exponential.Instructions.Defs
+@@ -26,5 +31,5 @@
+ 
+ theorem rank_le :
+-    cap B * M.rank ≤ (B.s : ℝ)^(-2000000 : ℤ) * Nat.card M.State := by
++    cap B * M.rank ≤ (B.s : ℝ)^(-44 : ℤ) * Nat.card M.State := by
+   rw [rank, ← mul_div_assoc, Nat.card_eq_fintype_card, zpow_neg,
+       zpow_ofNat, inv_mul_eq_div, div_le_div_iff₀ rate_pos (pow_pos bs_pos _),
+@@ -38,5 +43,5 @@
+ 
+ theorem macroCost_le :
+-    M.macroCost (cap B) ≤ (B.s : ℝ)^100 * M.D :=
++    M.macroCost (cap B) ≤ (B.s : ℝ)^3 * M.D :=
+   sub_le_self _ (zero_le_one.trans M.h.fee_one) |>.trans
+     (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ bs_one (by decide)) M.h.Dpos.le)
+@@ -78,5 +83,5 @@
+     {n : ℕ} {A : M.Raw} {f : Register B → ℂ} (h : M.refNear n A f)
+     {d : T → ℂ} (hd : ∀ m, f (M.visible m) = d (e m)) :
+-    Near ((B.s : ℝ)^(-2000000 : ℤ) * Nat.card M.State) (-(M.D ^ (0.9 : ℝ)))
++    Near ((B.s : ℝ)^(-44 : ℤ) * Nat.card M.State) (-(M.D ^ (0.9 : ℝ)))
+       ((M.rename e M.basis n).change (M.rename e M.basis 0) (A.map refEmb))
+       (Matrix.diagonal d) := by
+@@ -114,5 +119,5 @@
+     {A : M.Raw}
+     (h : MatSmall (M.macroCost (cap B)) (M.transform s.emb s.basis 0 n A)) :
+-    MatSmall ((B.s : ℝ)^200 * M.D) (A.map s.emb) := by
++    MatSmall ((B.s : ℝ)^4 * M.D) (A.map s.emb) := by
+   have h' := h.change (M.gauge_small s.small hn).symm
+     (M.gauge_small s.small (Nat.zero_le _)).symm
+@@ -129,6 +134,6 @@
+     (h : Near (cap B * M.rank) (M.macroCost (cap B) - rate B * M.D)
+       (M.transform s.emb s.basis 0 n A) C) :
+-    Near ((B.s : ℝ)^(-2000000 : ℤ) * Nat.card M.State)
+-      (-((B.s : ℝ)^2000000 * M.D))
++    Near ((B.s : ℝ)^(-44 : ℤ) * Nat.card M.State)
++      (-((B.s : ℝ)^44 * M.D))
+       (A.map s.emb)
+       ((M.renamed s n).inv * M.relabel C * (M.renamed s 0).mat) := by
+@@ -197,5 +202,7 @@
+   unfold Readout.NoApprox at stop
+   unfold NoColumn
+-  filter_upwards [stop, eventually_ge_atTop 10000] with s hs hsize
++  intro s hfloor
++  have hs := stop s hfloor
++  have hsize : 10000 ≤ s := le_trans (by decide : 10000 ≤ (10:ℕ)^10) hfloor
+   rintro B rfl hB β w
+   have large : Large B := ⟨hB, by exact_mod_cast hsize⟩
+--- a/OAI/NumberTheory/Transcendence/Exponential/Instructions/Scales.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Instructions/Scales.lean
+@@ -1,3 +1,9 @@
++-- Adapted from openai/math for Spectrum and ELEGANCE, December 2026.
++-- See NOTICE.md and origin/sources.tsv for the base revision and changes.
++-- ELEGANCE J28, 26 December 2026. Revised geometry, precision and quantitative parameters.
++-- ELEGANCE J22. 2026-12-26. Tightened Braid width, rank, mesh and board scale.
++-- ELEGANCE J21. Modified quantitative scales and constants, 2026-12-26.
+ module
++-- ELEGANCE J19. Modified quantitative bounds, 2026-12-26.
+ 
+ public import OAI.NumberTheory.Transcendence.Exponential.Instructions.Defs
+@@ -33,5 +39,5 @@
+ def delta (B : Board) : ℝ := ((B.b : ℝ)^500)⁻¹
+ def cap (B : Board) : ℝ := (B.s : ℝ)^2
+-def rate (B : Board) : ℝ := (B.s : ℝ)^3000000
++def rate (B : Board) : ℝ := (B.s : ℝ)^46
+ def bandwidth (B : Board) : ℝ := (B.b : ℝ)^3000
+ 
+@@ -89,5 +95,4 @@
+ theorem rate_sq : rate B ^ 2 ≤ B.L := by
+   rw [rate, ← pow_mul, h.L_eq, Nat.cast_pow]
+-  exact pow_le_pow_right₀ bs_one (by decide)
+ 
+ theorem rate_b : rate B ≤ B.b :=
+@@ -95,5 +100,5 @@
+ 
+ theorem s_b : (B.s : ℝ) ≤ B.b :=
+-  (le_self_pow₀ bs_one (by decide : 3000000 ≠ 0)).trans h.rate_b
++  (le_self_pow₀ bs_one (by decide : 46 ≠ 0)).trans h.rate_b
+ 
+ theorem b_large : (10000 : ℝ) ≤ B.b := h.s_large.trans h.s_b
+@@ -106,5 +111,5 @@
+   have hb : exp 20 + 1 ≤ B.stride :=
+     (add_le_add_left he 1).trans (by
+-      exact_mod_cast (show 3^20 + 1 ≤ 10^1000 by decide).trans h.stride_low)
++      exact_mod_cast (show 3^20 + 1 ≤ 10^10 by decide).trans h.stride_low)
+   have step (k l : B.Slot) (hk : k < l) :
+       (anchor B k : ℝ) + B.stride ≤ anchor B l := by
+@@ -185,5 +190,5 @@
+   filter_upwards [eventually_ge_atTop 0, jetOrder_bound c] with D hD hP
+   obtain ⟨hp, _, _, hcp, hl, -⟩ := hP
+-  let N : ℕ := 10 * B.s^3000000 * jetOrder D
++  let N : ℕ := 10 * B.s^46 * jetOrder D
+   have he : (N : ℝ) = 10 * rate B * jetOrder D := by simp [N, rate]
+   refine ⟨(hc _ hp).1.mono hcp, ((hc _ hp).2 N).mono he.le ?_⟩
+@@ -262,5 +267,5 @@
+     _ ≤ _ := by rw [← pow_succ']; exact pow_le_pow_right₀ bb_one (by decide)
+ 
+-theorem Nlower : 2 * (B.b : ℝ)^10599 ≤ B.N := by
++theorem Nlower : 2 * (B.b : ℝ)^10501 ≤ B.N := by
+   have hN := h.N_low
+   rw [h.c_eq, h.r_eq] at hN
+@@ -276,5 +281,5 @@
+       unfold cap bandwidth
+       gcongr <;> exact_mod_cast h.s_b
+-    _ ≤ (B.b : ℝ)^10599 := by
++    _ ≤ (B.b : ℝ)^10501 := by
+       rw [← pow_add, ← pow_add, ← pow_mul]
+       exact pow_le_pow_right₀ bb_one (by decide)
+@@ -294,17 +299,17 @@
+           (pow_pos (bb_pos (B := B)) 10200).le]
+       · exact_mod_cast h.s_b
+-    _ ≤ (B.b : ℝ)^10599 := by rw [← pow_add]; exact pow_le_pow_right₀ bb_one (by decide)
++    _ ≤ (B.b : ℝ)^10501 := by rw [← pow_add]; exact pow_le_pow_right₀ bb_one (by decide)
+     _ ≤ _ := (le_mul_of_one_le_left (by positivity) (by norm_num : (1:ℝ) ≤ 2)).trans h.Nlower
+ 
+-theorem margin : cap B + 20 + (B.s : ℝ)^2000000 ≤ rate B := by
+-  have h₁ := le_self_pow₀ (bs_one (B := B)) (by decide : 2000000 ≠ 0)
+-  have h₂ : cap B ≤ (B.s : ℝ)^2000000 := pow_le_pow_right₀ bs_one (by decide)
+-  have h₃ := mul_le_mul_of_nonneg_left h.s_large (pow_pos (bs_pos (B := B)) 2000000).le
+-  apply le_trans _ (show (B.s : ℝ)^2000001 ≤ rate B from pow_le_pow_right₀ bs_one (by decide))
++theorem margin : cap B + 20 + (B.s : ℝ)^44 ≤ rate B := by
++  have h₁ := le_self_pow₀ (bs_one (B := B)) (by decide : 44 ≠ 0)
++  have h₂ : cap B ≤ (B.s : ℝ)^44 := pow_le_pow_right₀ bs_one (by decide)
++  have h₃ := mul_le_mul_of_nonneg_left h.s_large (pow_pos (bs_pos (B := B)) 44).le
++  apply le_trans _ (show (B.s : ℝ)^45 ≤ rate B from pow_le_pow_right₀ bs_one (by decide))
+   linarith [h.s_large]
+ 
+-theorem cap_extra : cap B + 20 ≤ (B.s : ℝ)^200 := by
++theorem cap_extra : cap B + 20 ≤ (B.s : ℝ)^4 := by
+   have h₁ := mul_le_mul_of_nonneg_left h.s_large (cap_pos (B := B)).le
+-  apply le_trans _ (show (B.s : ℝ)^3 ≤ (B.s : ℝ)^200 from pow_le_pow_right₀ bs_one (by decide))
++  apply le_trans _ (show (B.s : ℝ)^3 ≤ (B.s : ℝ)^4 from pow_le_pow_right₀ bs_one (by decide))
+   rw [pow_succ, ← cap]
+   linarith [cap_one (B := B)]
+--- a/OAI/NumberTheory/Transcendence/Exponential/Lift/Build.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Lift/Build.lean
+@@ -1,3 +1,6 @@
++-- Adapted from openai/math for Spectrum and ELEGANCE, December 2026.
++-- See NOTICE.md and origin/sources.tsv for the base revision and changes.
+ module
++-- ELEGANCE J19. Modified quantitative bounds, 2026-12-26.
+ 
+ public import OAI.NumberTheory.Transcendence.Exponential.Lift.Raw
+@@ -29,5 +32,5 @@
+ 
+ /-- Height scale. -/
+-def price (m : ℕ) : ℝ := (P.B.b : ℝ)^1200 * m
++def price (m : ℕ) : ℝ := (P.B.b : ℝ)^48000 * m
+ 
+ def allowance (m : ℕ) : ℝ := P.price m / (P.B.b : ℝ)^600
+--- a/OAI/NumberTheory/Transcendence/Exponential/Lift/Close.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Lift/Close.lean
+@@ -1,7 +1,11 @@
++-- Adapted from openai/math for Spectrum and ELEGANCE, December 2026.
++-- See NOTICE.md and origin/sources.tsv for the base revision and changes.
++-- Modified by ELEGANCE J29, 2026-12-27. Reduced log scale and recalibrated bounds.
+ module
++-- ELEGANCE J19. Modified quantitative bounds, 2026-12-26.
+ 
+ public import OAI.NumberTheory.Transcendence.Exponential.Instructions.Defs
+ public import OAI.NumberTheory.Transcendence.Exponential.Lift.Spec
+-import OAI.NumberTheory.Transcendence.Exponential.Lift.Issue
++public import OAI.NumberTheory.Transcendence.Exponential.Lift.Issue
+ import OAI.NumberTheory.Transcendence.Exponential.Lift.Budget
+ import OAI.NumberTheory.Transcendence.Arith.Scl
+@@ -38,4 +42,6 @@
+ 
+ set_option synthInstance.maxSize 1024
++set_option maxHeartbeats 2800000
++set_option maxRecDepth 9000
+ 
+ variable (P : Config)
+@@ -86,5 +92,5 @@
+   scl only [P.large, P.valid.r_eq, P.cardKey, P.cardV]
+ 
+-lemma powerPage : P.degree = P.pages * P.B.b ^ 50000 := P.degree_eq
++lemma powerPage : P.degree = P.pages * P.B.b ^ 110000 := P.degree_eq
+ 
+ lemma pages_pos : 0 < P.pages := NeZero.pos _
+@@ -121,5 +127,5 @@
+   rw [logCard_eq_log_fintype_card]
+   change 8 * log (card P.deck.H) ≤ _
+-  scl only [P.works.card, P.pop, P.valid.n_high, P.cost_le, P.Aeq, P.large]
++  scl only [P.works.card, P.pop, P.valid.n_high, P.Aeq, P.large]
+ 
+ /-! ### Cost of drive representation -/
+@@ -128,5 +134,5 @@
+   scl unfold [repCost] only [P.large, P.pop, P.valid.n_low]
+ 
+-lemma rep_upper : log P.repCost ≤ (P.B.b : ℝ) ^ 107 := by
++lemma rep_upper : log P.repCost ≤ (P.B.b : ℝ) ^ 212 := by
+   scl unfold [repCost] only [P.large, P.pop, P.valid.n_high]
+ 
+@@ -178,26 +184,60 @@
+ /-! ### Tile, window and carry estimates -/
+ 
++local notation "bb" => (P.B.b : ℝ)
++
++lemma bone : 1 ≤ bb := (one_le_exp (by norm_num)).trans P.large
++lemma bpos : 0 < bb := zero_lt_one.trans_le P.bone
++
++lemma ecard {n : ℕ} (h : n ≤ P.B.b) : (n:ℝ) ≤ exp bb :=
++  (Nat.cast_le.mpr h).trans ((le_add_of_nonneg_right zero_le_one).trans (add_one_le_exp _))
++
+ lemma tile_small (h : P.H) (i j) :
+-    ‖(P.tile h).val i j‖ ≤ exp ((P.B.b : ℝ)^8) ∧
+-      ‖(P.tile h)⁻¹.val i j‖ ≤ exp ((P.B.b : ℝ)^8) := by
++    ‖(P.tile h).val i j‖ ≤ exp (bb*9100000000) ∧
++      ‖(P.tile h)⁻¹.val i j‖ ≤ exp (bb*9100000000) := by
+   have ht (k) :
+-      ‖(P.deck.tile P.A h).coord k‖ ≤ exp ((P.B.b : ℝ)^4) := by
+-    rw [Int.norm_eq_abs]
+-    scl only [P.works.small P.A2 le_rfl h k, P.large, P.cost_le, P.Aeq]
+-  have ho : 1 ≤ exp ((P.B.b : ℝ)^4) := one_le_exp (by positivity)
++      ‖(P.deck.tile P.A h).coord k‖ ≤ exp ((9000000000:ℝ)) := by
++    rw [Int.norm_eq_abs, ← Int.cast_abs,← Nat.cast_natAbs]
++    refine (Nat.cast_le (α:=ℝ) |>.mpr (P.tileLog h k)).trans ?_
++    rw [P.Aeq,Nat.cast_pow,Nat.cast_pow,← log_le_iff_le_exp (pow_pos (pow_pos P.bpos _) _),log_pow,log_pow]
++    push_cast
++    linarith only [P.capLog]
++  have ho : 1 ≤ exp ((9000000000:ℝ)) := one_le_exp (by positivity)
++  have hx : log ((card P.s.ι:ℝ)+1) ≤ 3002 := by
++    have hl : (card P.s.ι:ℝ)+1 ≤ 2*bb := by
++      linarith only [P.bone,(Nat.cast_le (α:=ℝ)).mpr P.cardInputs]
++    refine (Real.log_le_log (by positivity) hl).trans ?_
++    rw [log_mul (by norm_num) P.bpos.ne']
++    linarith only [P.capLog,Real.log_le_self (by norm_num : (0:ℝ) ≤ 2)]
+   have up :
+-      ((card P.s.ι + 1) * exp ((P.B.b : ℝ)^4)) ^ P.s.d ≤ exp ((P.B.b : ℝ)^8) := by
+-    scl only [P.s.d_le, P.cardInputs, P.large]
++      ((card P.s.ι + 1) * exp ((9000000000:ℝ))) ^ P.s.d ≤ exp (bb*9100000000) := by
++    rw [← log_le_iff_le_exp (by positivity),log_pow,log_mul (by positivity) (by positivity),log_exp]
++    exact (mul_le_mul_of_nonneg_left (by linarith only [hx] : log ((card P.s.ι:ℝ)+1) + 9000000000 ≤ 9100000000) (Nat.cast_nonneg P.s.d)).trans (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr P.s.d_le) (by norm_num))
+   rw [tile, ← map_inv]
+   exact ⟨(AGL.norm_sym_le ho ht i j).trans up, (AGL.norm_sym_inv_le ho ht i j).trans up⟩
+ 
+ lemma window_bounds :
+-    exp ((P.B.b : ℝ)^20) ≤ P.window ∧ (P.window : ℝ) ≤ exp ((P.B.b : ℝ)^21) := by
+-  scl unfold [window] only [P.valid.n_low, P.pop, P.large]
+-
+-lemma gap_tame {z : ℤ} (hz : ‖z‖ ≤ P.B.U * exp ((P.B.b : ℝ)^40)) :
++    exp (bb*9200000000) ≤ P.window ∧ (P.window : ℝ) ≤ exp (bb*(9200000000+1)) := by
++  rw [window,Nat.cast_min]
++  constructor
++  · refine le_min ?_ (Nat.le_ceil _)
++    rw [← le_log_iff_exp_le (Nat.cast_pos.mpr P.pop)]
++    linarith only [P.bpos,P.valid.n_low]
++  · refine (min_le_right _ _).trans ((Nat.ceil_lt_add_one (by positivity : 0 ≤ exp (bb*9200000000))).le.trans ?_)
++    rw [mul_add,mul_one,exp_add]
++    have hh := mul_le_mul_of_nonneg_left (add_one_le_exp bb) (exp_pos (bb*9200000000)).le
++    have h1 := one_le_exp (by positivity : 0 ≤ bb*9200000000)
++    linarith only [hh,one_le_mul_of_one_le_of_one_le h1 P.bone]
++
++lemma gap_tame {z : ℤ} (hz : ‖z‖ ≤ P.B.U * exp (bb*18600000000)) :
+     3 * |(z : ℝ)| ≤ P.dust * P.B.n := by
+-  rw [← Int.norm_eq_abs]
+-  scl unfold [dust] only [hz, P.large, P.pop, P.valid.U_gap, NeZero.pos P.B.U]
++  rw [← Int.norm_eq_abs,dust,←div_eq_inv_mul,le_div_iff₀ (pow_pos P.bpos _)]
++  refine (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hz (by norm_num : (0:ℝ)≤3)) (by positivity : 0 ≤ bb^80000)).trans ?_
++  have hu : 0 < (P.B.U:ℝ) := Nat.cast_pos.mpr (NeZero.pos _)
++  have hp := P.bpos
++  rw [← Real.log_le_log_iff (by positivity) (Nat.cast_pos.mpr P.pop),
++      log_mul (by positivity) (by positivity),log_mul (by positivity) (by positivity),
++      log_mul hu.ne' (by positivity),log_exp,log_pow]
++  push_cast
++  linarith only [P.bone,P.valid.U_gap,Real.log_le_self hp.le,Real.log_le_self (by norm_num : (0:ℝ) ≤ 3)]
+ 
+ lemma dot_step {I : Type} [Fintype I] {u v : I → ℤ} {a b : ℝ}
+@@ -227,5 +267,10 @@
+   refine (dot_step (I := P.V) (P.dirX_small d a b i)
+     (fun k => (P.tile_small h k j).1)).trans ?_
+-  scl only [P.cardV, P.cardI d.i, P.large]
++  refine (mul_le_mul (P.ecard P.cardV) (mul_le_mul_of_nonneg_right
++    (mul_le_mul_of_nonneg_right (P.ecard (P.cardI d.i)) (by positivity : 0 ≤ (P.B.U:ℝ)*1))
++    (by positivity : 0 ≤ exp (bb*9100000000))) (by positivity) (by positivity)).trans ?_
++  rw [mul_one, mul_comm (exp bb) (P.B.U:ℝ),mul_assoc (P.B.U:ℝ),mul_left_comm (exp bb) (P.B.U:ℝ),
++    ←exp_add,←exp_add]
++  exact mul_le_mul_of_nonneg_left (exp_le_exp.mpr (by linarith only [P.bpos])) (by positivity)
+ 
+ lemma dirY_small (i j) : ‖P.dirY d b i j‖ ≤ 1 := by
+@@ -239,14 +284,25 @@
+   refine (mul_le_mul_of_nonneg_left (dot_step (I := P.V) (fun k => (P.tile_small h i k).2)
+     (fun k => P.dirY_small d b k j)) (by norm_num : (0 : ℝ) ≤ 3)).trans ?_
+-  scl unfold [dust] only [P.cardV, P.large, P.window_bounds.1]
+-
+-lemma localY_small (h xy i j) : ‖P.localY h xy i j‖ ≤ exp ((P.B.b : ℝ)^25) := by
++  have hp := P.bpos
++  rw [mul_one,dust,←div_eq_inv_mul,le_div_iff₀ (pow_pos hp _)]
++  refine (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
++    (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr P.cardV) (exp_pos _).le) (by norm_num : (0:ℝ) ≤ 3))
++    (by positivity : 0 ≤ bb^80000)).trans (le_trans ?_ P.window_bounds.1)
++  rw [←log_le_iff_le_exp (by positivity),log_mul (by positivity) (by positivity),
++    log_mul (by positivity) (by positivity),log_mul hp.ne' (by positivity),log_exp,log_pow]
++  push_cast
++  linarith only [P.bone,Real.log_le_self hp.le,Real.log_le_self (by norm_num : (0:ℝ)≤3)]
++
++lemma localY_small (h xy i j) : ‖P.localY h xy i j‖ ≤ exp (bb*18400000000) := by
+   have hl (k) : ‖P.baseChart.lo (xy,h) k j‖ ≤ P.window := by
+     rw [Int.norm_eq_abs]
+     simpa using! Nat.cast_le (α := ℝ) |>.mpr (P.baseChart.lo_lt (xy,h) k j).le
+   refine (dot_step (I := P.V) (fun k => (P.tile_small h i k).1) hl).trans ?_
+-  scl only [P.cardV, P.large, P.window_bounds.2]
+-
+-lemma aim_small (i j) : ‖P.aim d i j‖ ≤ exp ((P.B.b : ℝ)^25) := by
++  refine (mul_le_mul (P.ecard P.cardV) (mul_le_mul_of_nonneg_left P.window_bounds.2 (exp_pos _).le)
++    (by positivity) (by positivity)).trans ?_
++  rw [←exp_add,←exp_add,exp_le_exp]
++  linarith only [P.bpos]
++
++lemma aim_small (i j) : ‖P.aim d i j‖ ≤ exp (bb*18400000000) := by
+   have hx (i) : ‖P.s.x i‖ ≤ P.B.b := by
+     simpa [Int.norm_eq_abs] using Nat.cast_le (α := ℝ) |>.mpr (P.s.x_le i)
+@@ -255,8 +311,10 @@
+   · refine (norm_evalVec_le (by exact_mod_cast NeZero.pos P.B.b) hx i).trans ?_
+     change (P.B.b : ℝ) ^ P.s.d ≤ _
+-    scl only [P.large, P.s.d_le]
++    rw [←log_le_iff_le_exp (pow_pos P.bpos _),log_pow]
++    exact (mul_le_mul_of_nonneg_left (P.capLog.trans (by norm_num : (3000:ℝ) ≤ 18400000000)) (Nat.cast_nonneg _)).trans
++      (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr P.s.d_le) (by norm_num))
+   · rw [norm_zero]; exact exp_nonneg _
+ 
+-lemma hits (y : P.L.YDir ℤ) (hy : ∀ i j, ‖y i j‖ ≤ exp ((P.B.b : ℝ)^25)) :
++lemma hits (y : P.L.YDir ℤ) (hy : ∀ i j, ‖y i j‖ ≤ exp (bb*18400000000)) :
+     P.Hits d.i d.k (P.coeff d a b) y := by
+   intro r j w
+@@ -266,12 +324,18 @@
+     rw [Int.norm_eq_abs]; exact P.s.M_le ..
+   have ha (i) :
+-      ‖P.arg d.i (P.coeff d a b r) (y.col j) i‖ ≤ P.B.U * exp ((P.B.b : ℝ)^30) := by
++      ‖P.arg d.i (P.coeff d a b r) (y.col j) i‖ ≤ P.B.U * exp (bb*18500000000) := by
+     simp only [arg, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+     refine (dot_step (P.coeff_small d a b r) (fun k =>
+       dot_step (I := P.V) (hM k i) (fun u => hy u j))).trans ?_
+-    scl only [P.cardI d.i, P.cardV, P.large]
++    refine (mul_le_mul (P.ecard (P.cardI d.i)) (mul_le_mul_of_nonneg_left
++      (mul_le_mul_of_nonneg_right (P.ecard P.cardV) (by positivity : 0 ≤ exp bb * exp (bb*18400000000))) (Nat.cast_nonneg P.B.U))
++        (by positivity) (by positivity)).trans ?_
++    rw [mul_left_comm (exp bb) (P.B.U:ℝ),←exp_add,←exp_add,←exp_add]
++    exact mul_le_mul_of_nonneg_left (exp_le_exp.mpr (by linarith only [P.bpos])) (by positivity)
+   apply P.gap_tame
+   refine (dot_step hT ha).trans ?_
+-  scl only [P.cardI d.i, P.large]
++  refine (mul_le_mul (P.ecard (P.cardI d.i)) le_rfl (by positivity) (by positivity)).trans ?_
++  rw [mul_left_comm (exp bb) (P.B.U:ℝ),mul_left_comm (exp bb) (P.B.U:ℝ),←exp_add,←exp_add]
++  exact mul_le_mul_of_nonneg_left (exp_le_exp.mpr (by linarith only [P.bpos])) (by positivity)
+ 
+ end
+@@ -364,25 +428,23 @@
+ end Config
+ 
+-open Probe Instructions Filter
+-
+-/-- Construct column instructions from a hypothetical lift,
+-contradicting the column obstruction. -/
+-public theorem NoLift.assemblyStep (stop : NoColumn) : NoLift := by
+-  have big : ∀ᶠ s : ℕ in atTop, Real.exp 1000 ≤ s :=
+-    tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop _)
+-  filter_upwards [stop, big] with s stop hb
+-  intro B he v S κ ha pad href hs
+-  have large : Real.exp 1000 ≤ B.b := by
+-    rw [← he] at hb
+-    exact hb.trans (Nat.cast_le.mpr ((Nat.le_self_pow (by decide) _).trans v.b_low))
+-  have hn : 2 ≤ B.n := v.m_low.trans (v.m_lt_U.trans v.U_lt_n).le
+-  obtain ⟨cost,hcost,hdeck⟩ := S.decks
+-  let A := B.b ^ 5000
+-  have hA : 2 ≤ A := by scl unfold [A] only [large]
+-  obtain ⟨deck,works⟩ := hdeck hn hA
+-  let P : Config := ⟨B,v,large,S,κ,ha,pad,href,hs,A,rfl,hA,cost,hcost,deck,works,_,rfl⟩
+-  obtain ⟨_, ⟨C,hC⟩, bad⟩ :=
+-    (P.issues.frequent.and_eventually (stop P.B he.symm P.valid P.s.β P.wtMax)).exists
+-  exact bad C hC
+-
++open Probe Instructions Filter MatrixApprox Arith
++
++
++/-- Proposed finite reduction only. Requires the four listed inputs. -/
++public theorem finiteStop (stop : NoColumn) (P : Config) (hs : 10^10 ≤ P.B.s) :
++    ∀ᶠ m : ℕ in atTop, ∀ (u : P.T → qbar) (E : P.B.W → ℂ),
++      P.Tuned m u E → Nonempty (P.Instrument m) →
++      (∀ d b, MatHeight (Config.token m) (fun a => P.mechX m u d a b)) →
++      (∀ d b, SmallHeight (Config.token m) (P.mechY m d b)) → False := by
++  have hp : Tendsto P.price atTop atTop := by
++    change Tendsto (fun m : ℕ => (P.B.b : ℝ)^48000 * (m : ℝ)) atTop atTop
++    exact tendsto_natCast_atTop_atTop.const_mul_atTop
++      (by have := NeZero.pos P.B.b; positivity)
++  filter_upwards [P.timed, eventually_gt_atTop 0,
++    hp.eventually (stop P.B.s hs P.B rfl P.valid P.s.β P.wtMax)] with m ht hz hno
++  intro u E U hg hx hy
++  have : NeZero m := ⟨hz.ne'⟩
++  obtain ⟨g⟩ := hg
++  obtain ⟨C, hv⟩ := Config.finiteIssue P.issues u E ht U g hx hy
++  exact hno C hv
+ end OAI.NumberTheory.Transcendence.Exponential.Lift
+--- a/OAI/NumberTheory/Transcendence/Exponential/Lift/Config.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Lift/Config.lean
+@@ -1,3 +1,7 @@
++-- Adapted from openai/math for Spectrum and ELEGANCE, December 2026.
++-- See NOTICE.md and origin/sources.tsv for the base revision and changes.
++-- Modified by ELEGANCE J29, 2026-12-27. Reduced log scale and recalibrated bounds.
+ module
++-- ELEGANCE J19. Modified quantitative bounds, 2026-12-26.
+ 
+ public import OAI.NumberTheory.Transcendence.Exponential.Lift.Grid
+@@ -34,13 +38,15 @@
+   saves : s.Saves pad
+   A : ℕ
+-  Aeq : A = B.b ^ 5000
++  Aeq : A = B.b ^ 50000
+   A2 : 2 ≤ A
+   cost : ℕ
+-  cost_le : cost ≤ B.b
++  cost_le : cost ≤ B.b ^ 42000
++  capLog : Real.log B.b ≤ 3000
+   deck : Deck s.F s.ι B.n
+-  works : deck.Works s.V False 1 cost A
++  works : deck.Good s.V B.b A
++  tileLog (h : deck.H) (i : AGL.Coord s.ι) : ((deck.tile A h).coord i).natAbs ≤ A^60
+   /-- Power register degree bound. -/
+   degree : ℕ
+-  degree_eq : degree = B.n ^ Fintype.card B.W * B.b ^ 50000
++  degree_eq : degree = B.n ^ Fintype.card B.W * B.b ^ 110000
+ 
+ namespace Config
+@@ -95,5 +101,5 @@
+   · exact Nat.zero_le _
+ 
+-def dust := ((P.B.b : ℝ) ^ 30000)⁻¹
++def dust := ((P.B.b : ℝ) ^ 80000)⁻¹
+ def rate := (P.A : ℝ)⁻¹
+ 
+@@ -107,5 +113,5 @@
+ 
+ /-- Truncation for the low part of Y. -/
+-def window := min P.B.n ⌈Real.exp ((P.B.b : ℝ) ^ 20)⌉₊
++def window := min P.B.n ⌈Real.exp ((P.B.b : ℝ) * 9200000000)⌉₊
+ 
+ section Carrier
+@@ -154,5 +160,5 @@
+     have ha : P.B.b ≤ P.A :=
+       (show ∀ x k : ℕ, k ≠ 0 → P.A = x ^ k → x ≤ P.A from
+-        fun x k hk h => (Nat.le_self_pow hk x).trans h.ge) _ 5000 (by decide) P.Aeq
++        fun x k hk h => (Nat.le_self_pow hk x).trans h.ge) _ 50000 (by decide) P.Aeq
+     cases b <;> simpa using (P.s.x_le i).trans ha⟩
+ 
+--- a/OAI/NumberTheory/Transcendence/Exponential/Lift/Drive.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Lift/Drive.lean
+@@ -1,3 +1,6 @@
++-- Adapted from openai/math for Spectrum and ELEGANCE, December 2026.
++-- See NOTICE.md and origin/sources.tsv for the base revision and changes.
+ module
++-- ELEGANCE J19. Modified quantitative bounds, 2026-12-26.
+ 
+ public import OAI.NumberTheory.Transcendence.Exponential.Lift.Save
+@@ -36,5 +39,5 @@
+ 
+ /-- Complexity parameter for the drive. -/
+-def repCost := P.B.n ^ (P.B.b ^ 5)
++def repCost := P.B.n ^ (P.B.b ^ 110)
+ 
+ abbrev Instrument (m : ℕ) := Gate P.s.V P.deck P.rep 1 P.cost P.A P.repCost m
+--- a/OAI/NumberTheory/Transcendence/Exponential/Lift/Issue.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Lift/Issue.lean
+@@ -1,7 +1,9 @@
++-- Adapted from openai/math for Spectrum and ELEGANCE, December 2026.
++-- See NOTICE.md and origin/sources.tsv for the base revision and changes.
+ module
+ 
+ public import OAI.NumberTheory.Transcendence.Exponential.Lift.Build
+ import OAI.NumberTheory.Transcendence.Arith.Scale.Light
+-import OAI.NumberTheory.Transcendence.MatrixApprox.Height
++public import OAI.NumberTheory.Transcendence.MatrixApprox.Height
+ 
+ /-!
+@@ -23,444 +25,7 @@
+ variable (P : Config)
+ 
+-/-!
+-## Synthesizing both complex actions
+-
+-At the scale field, positional grading of the arithmetic taps agrees
+-with exact displacement shear. The two actions evaluated at ordinary
+-sequences therefore have negligible difference. We work on individual
+-blocks with all combinatorial parameters fixed; replication over jets
+-of growing length won't affect the entrywise bound.
+--/
+-
+-section
+-
+-abbrev α := P.s.α
+-
+-def seedTap : P.T → ℂ
+-  | (⟨i,k,j⟩,v) => P.s.u i k j v
+-
+-lemma C_map :
+-    P.C.val.map P.α.ι = affMat P.s.d (P.s.V.P.val.map P.α.ι) 0 :=
+-  map_affMat_linear _ _ P.α.ι.toRingHom
+-
+-lemma solder (d : P.Addr) (a : d.Arg) (b : Bool) :
+-    P.α.ι (P.signal d) • P.readX P.seedTap d a b =
+-      P.readX (P.link P.s.ev) d a b * P.C⁻¹.val.map P.α.ι := by
+-  suffices h :
+-      P.α.ι (P.signal d) • (P.readX P.seedTap d a b * P.C.val.map P.α.ι) =
+-      P.readX (P.link P.s.ev) d a b by
+-    rw [← h, Matrix.smul_mul, Matrix.mul_assoc, ← Matrix.map_mul,
+-      Units.mul_inv, Matrix.map_one, Matrix.mul_one] <;> simp
+-  ext i v
+-  refine congrFun (show P.α.ι (P.signal d) •
+-    ((P.readX P.seedTap d a b).row i ᵥ* P.C.val.map P.α.ι) =
+-    (P.readX (P.link P.s.ev) d a b).row i from ?_) v
+-  rw [signal, _root_.map_pow, C_map]
+-  rw [readX, readX, dirX, sense_x, sense_x, sum_vecMul, Finset.smul_sum]
+-  refine Finset.sum_congr rfl fun j _ => ?_
+-  rw [smul_vecMul, smul_comm]
+-  exact congrArg (_ • ·) (P.s.law _ _ j)
+-
+-/-- Representatives for taps and interpolation nodes. -/
+-structure Feed where
+-  u : P.T → P.α.s.portableAlg
+-  E : ℕ → P.B.W → ℂ
+-  repU (t) : P.α.Rep (fun r => P.α.s.portableSpec r (u t)) (P.seedTap t)
+-  field (t) : ∀ᶠ r in P.α.ultra, (P.α.s.portableSpec r (u t) : ℂ) ∈ P.s.K
+-  repE (i) : P.α.Rep (fun r => E r i) (P.s.ev i)
+-
+-lemma exists_feed : Nonempty P.Feed := by
+-  have tap (t : P.T) :
+-      ∃ z : P.α.s.portableAlg,
+-        P.α.Rep (fun r => P.α.s.portableSpec r z) (P.seedTap t) ∧
+-        ∀ᶠ r in P.α.ultra, (P.α.s.portableSpec r z : ℂ) ∈ P.s.K := by
+-    obtain ⟨⟨i,k,j⟩,v⟩ := t
+-    obtain ⟨x, hx, hr, hf⟩ := P.s.u_light i k j v
+-    obtain ⟨y, hy, he⟩ := hx.light'.floating.portable
+-    refine ⟨⟨y,hy⟩, hr.congr' he.symm, (he.and hf).mono fun r h => ?_⟩
+-    have e : (y r : ℂ) = x r := h.1
+-    exact show (y r : ℂ) ∈ P.s.K from e.symm ▸ h.2
+-  choose u hu hf using tap
+-  choose E hE using fun i => P.α.exists_rep (P.s.ev i)
+-  exact ⟨u, fun r i => E i r, hu, hf, hE⟩
+-
+-/-- Rep for the part of shear before multiplying by the inverse comparison. -/
+-lemma rep_sense {l : ℕ → P.T → ℂ} {l₀ : P.T → ℂ}
+-    (hl : ∀ t, P.α.Rep (fun r => l r t) (l₀ t))
+-    (x : P.L.XDir ℤ) (i j) :
+-    P.α.Rep (fun r => (P.L.sense (l r) * castZ[ℂ] x) i j)
+-      ((P.L.sense l₀ * castZ[ℂ] x) i j) := by
+-  simp_rw [P.L.sense_mul, dotProduct]
+-  apply Scale.rep_sum
+-  intro t _
+-  exact (hl t).mul (P.α.rep_qbar (x (i,t) j))
+-
+-namespace Feed
+-variable {P} (f : P.Feed)
+-
+-def wireTap (r : ℕ) := P.α.s.portableSpec r ∘ f.u
+-
+-lemma stable :
+-    ∀ᶠ r in P.α.ultra, ∀ M : P.Mode, P.emb M.σ ∘ f.wireTap r = P.taps (f.wireTap r) :=
+-  (eventually_all.mpr f.field).mono fun r h M =>
+-    funext fun t =>
+-      congrArg qbar.val ((mem_GK _).mp M.fixed (f.wireTap r t) (h t))
+-
+-lemma rep_link (t : P.T) :
+-    P.α.Rep (fun r => P.link (f.E r) t) (P.link P.s.ev t) := by
+-  obtain ⟨⟨i,k,j⟩,v⟩ := t
+-  simp only [link, vecMul, dotProduct]
+-  apply Scale.rep_sum
+-  intro a _
+-  apply Scale.Rep.mul _ (P.α.rep_qbar (P.s.M i j a v))
+-  apply Scale.rep_sum
+-  intro w _
+-  exact (f.repE w).mul (P.α.rep_qbar (P.B.T i k w a))
+-
+-/-- Exact shear for any X, also used in the gauges. -/
+-lemma rep_exact (x : P.L.XDir ℤ) (i j) :
+-    P.α.Rep (fun r =>
+-      (P.L.sense (P.link (f.E r)) * castZ[ℂ] x * P.C⁻¹.val) i j)
+-      ((P.L.sense (P.link P.s.ev) * castZ[ℂ] x * P.C⁻¹.val.map P.α.ι) i j) := by
+-  apply Scale.rep_sum
+-  intro k _
+-  exact (P.rep_sense f.rep_link x i k).mul (P.α.rep_const _)
+-
+-variable (d : P.Addr) (a : d.Arg) (b : Bool)
+-
+-/-- Shear from the arithmetic taps. -/
+-def heard (r : ℕ) := P.readX (P.taps (f.wireTap r)) d a b
+-
+-lemma rep_heard (i j) :
+-    P.α.Rep (fun r => f.heard d a b r i j) (P.readX P.seedTap d a b i j) :=
+-  P.rep_sense f.repU _ _ _
+-
+-end Feed
+-
+-/-- Block construction respects scale reduction, by functoriality applied
+-over the ring of moderate sequences. -/
+-lemma rep_xBlock (p : P.L.PadRule ℂ) (z)
+-    {x : ℕ → P.L.Shear ℂ} {x₀ : P.L.Shear ℂ}
+-    (hx : ∀ i j, P.α.Rep (fun r => x r i j) (x₀ i j)) (i j) :
+-    P.α.Rep (fun r => P.L.xBlock p z (x r) i j)
+-      (P.L.xBlock (fun t => (p t).map P.α.ι) z x₀ i j) := by
+-  let x' : P.L.Shear P.α.s.mildRing := of fun i j => ⟨_, (hx i j).mild⟩
+-  let p' := fun t => (p t).map P.α.s.mildConst
+-  have hres :
+-      (P.L.xBlock p' z x').map P.α.residue.toRingHom =
+-        P.L.xBlock (fun t => (p t).map P.α.ι) z x₀ := by
+-    rw [map_xBlock]
+-    refine congrArg₂ (fun q y => P.L.xBlock q z y) ?_ ?_
+-    · exact funext fun t => Matrix.ext fun _ _ => P.α.valSeq_const _
+-    · exact Matrix.ext fun i j => (hx i j).2
+-  rw [← hres, map_apply]
+-  apply (P.α.rep_residue _).congr
+-  intro r
+-  exact congrFun (congrFun (P.L.map_xBlock p' z x' (P.α.s.mildSpec r).toRingHom) i) j
+-
+-namespace Feed
+-variable {P} (f : P.Feed) (d : P.Addr) (a : d.Arg) (b : Bool)
+-
+-lemma mild_heard (p z i j) :
+-    P.α.s.Mild (fun r => P.L.xBlock p z (f.heard d a b r) i j) :=
+-  (P.rep_xBlock p z (f.rep_heard d a b) i j).mild
+-
+-/-- After grading, discrepancy is negligible. -/
+-lemma residual (p z i j) :
+-    P.α.s.Tiny (fun r =>
+-      P.L.xBlock p z (P.signal d • f.heard d a b r) i j -
+-      P.L.xBlock p z (P.target (f.E r) d a b) i j) := by
+-  have hs (i j) :
+-      P.α.Rep (fun r => (P.signal d • f.heard d a b r) i j)
+-        ((P.α.ι (P.signal d) • P.readX P.seedTap d a b) i j) :=
+-    (P.α.rep_const (P.signal d)).mul (f.rep_heard d a b i j)
+-  rw [P.solder d a b] at hs
+-  exact ((P.rep_xBlock p z hs i j).eq_iff_tiny
+-    (P.rep_xBlock p z (f.rep_exact (P.dirX d a b)) i j)).mp rfl
+-
+-lemma height_xBlock (p z i j) :
+-    P.α.s.HeightO (fun r =>
+-      P.L.xBlock p z (P.readX (f.wireTap r) d a b) i j) := by
+-  let p' := fun t => (p t).map (algebraMap qbar P.α.s.portableAlg)
+-  let N := P.L.xBlock p' z (P.readX f.u d a b)
+-  have he (r) :
+-      P.L.xBlock p z (P.readX (f.wireTap r) d a b) =
+-      N.map (P.α.s.portableSpec r).toRingHom := by
+-    rw [map_xBlock, map_readX]
+-    rfl
+-  simp_rw [he]
+-  exact (P.α.s.portableSpec_portable (N i j)).height
+-
+-end Feed
+-
+-end
+-
+-/-!
+-## Tuning
+-
+-Take jet length an arbitrarily large fixed multiple of scale height,
+-then specialize at an ultrafilter-generic index. Thus mild-sized
+-quantities can be taken as small as needed (log-size compared to jet
+-length), while negligible discrepancies are tiny even at any fixed
+-exponential in jet length.
+-
+-This covers all sequence-dependent costs at once: interpolation gets
+-adequate node separation, both decoders have low cost, and the graded
+-action of the X letter approximates its target.
+--/
+-
+-section
+-
+-open Fintype Real
+-
+-def length (n : ℕ × ℕ) := n.1 * P.α.h n.2
+-abbrev tick (n : ℕ × ℕ) := token (P.length n)
+-abbrev along : Filter (ℕ × ℕ) := atTop.curry P.α.ultra
+-
+-lemma length_top : Tendsto P.length P.along atTop :=
+-  tendsto_atTop_mono (fun n => Nat.le_mul_of_pos_right _ (P.α.pos n.2))
+-    (tendsto_fst.mono_left curry_le_prod)
+-
+-lemma tick_top : Tendsto P.tick P.along atTop :=
+-  (tendsto_natCast_atTop_atTop.comp P.length_top).atTop_div_const (by norm_num)
+-
+-lemma along_ultra : Tendsto Prod.snd P.along P.α.s.U :=
+-  tendsto_snd.mono_left curry_le_prod
+-
+-lemma tick_nonneg (n) : 0 ≤ P.tick n := by unfold tick token; positivity
+-
+-lemma tick_gain (c : ℝ) {d : ℝ} (hd : 0 < d) :
+-    ∀ᶠ n in P.along, c * P.α.s.B n.2 ≤ P.tick n / d := by
+-  rw [along, eventually_curry_iff]
+-  filter_upwards [tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop (1000*d*c))]
+-    with k hk
+-  exact Eventually.of_forall fun r => by
+-    rw [le_div_iff₀ hd, tick, token, le_div_iff₀ (by norm_num)]
+-    simp only [Scale.s_B, length, Nat.cast_mul]
+-    calc
+-      _ = 1000*d*c * (P.α.h r : ℝ) := by ring
+-      _ ≤ _ := mul_le_mul_of_nonneg_right hk (by positivity)
+-
+-lemma tick_for_mild {x : ℕ → ℂ} (hx : P.α.s.Mild x) {d : ℝ} (hd : 0 < d) :
+-    ∀ᶠ n in P.along, ‖x n.2‖ ≤ exp (P.tick n / d) := by
+-  obtain ⟨c, _, h⟩ := P.α.s.mild_iff.mp hx
+-  filter_upwards [P.along_ultra.eventually h, P.tick_gain c hd] with n hn hle
+-  exact hn.trans (exp_le_exp.mpr hle)
+-
+-lemma tick_for_sep {x : ℕ → ℂ} (hx : ¬ P.α.s.Tiny x) {d : ℝ} (hd : 0 < d) :
+-    ∀ᶠ n in P.along, exp (-(P.tick n / d)) ≤ ‖x n.2‖ := by
+-  obtain ⟨c, _, h⟩ := P.α.s.not_tiny_iff.mp hx
+-  filter_upwards [P.along_ultra.eventually h, P.tick_gain c hd] with n hn hle
+-  exact le_trans (exp_le_exp.mpr (by rwa [neg_mul, neg_le_neg_iff])) hn
+-
+-lemma tiny_along {x : ℕ → ℂ} (hx : P.α.s.Tiny x) :
+-    ∀ᶠ n in P.along, ‖x n.2‖ ≤ exp (-(P.A * (P.length n : ℝ))) := by
+-  rw [along, eventually_curry_iff]
+-  exact Eventually.of_forall fun k => by
+-    simpa only [Scale.s_U, Scale.s_B, neg_mul, mul_assoc, length, Nat.cast_mul]
+-      using P.α.s.tiny_iff.mp hx (P.A * (k : ℝ))
+-
+-lemma ev_sep : P.Sep P.s.ev := by
+-  intro x y h
+-  have he := linearIndependent_iffₛ.mp P.s.ev_indep
+-    (fun i => ((x i).val : ℚ)) (fun i => ((y i).val : ℚ)) (by
+-      simpa only [Rat.cast_natCast, Rat.smul_def, node, dotProduct, mul_comm] using h)
+-  funext i
+-  exact ZMod.val_injective _ (by exact_mod_cast he i)
+-
+-namespace Feed
+-variable {P} (f : P.Feed)
+-
+-lemma rep_node (x : P.Nodes) :
+-    P.α.Rep (fun r => P.node (f.E r) x) (P.node P.s.ev x) := by
+-  apply Scale.rep_sum
+-  intro i _
+-  exact (f.repE i).mul (P.α.rep_qbar (x i).val)
+-
+-lemma tame {d : ℝ} (hd : 0 < d) :
+-    ∀ᶠ n in P.along, Grid.Tame (P.tick n / d) (P.node (f.E n.2)) := by
+-  have hu := eventually_all.mpr fun x => P.tick_for_mild (f.rep_node x).mild hd
+-  have hl :
+-      ∀ᶠ n in P.along, ∀ x y : P.Nodes, x ≠ y →
+-        exp (-(P.tick n / d)) ≤ ‖P.node (f.E n.2) x - P.node (f.E n.2) y‖ := by
+-    simp only [eventually_all]
+-    exact fun x y h => P.tick_for_sep
+-      (mt ((f.rep_node x).eq_iff_tiny (f.rep_node y)).mpr (P.ev_sep.ne h)) hd
+-  exact (hu.and hl).mono fun n h => ⟨div_nonneg (P.tick_nonneg _) hd.le, h.1, h.2⟩
+-
+-private lemma soaks (P : Config) (c d : ℝ) :
+-    ∃ e : ℝ, 0 < e ∧ ∀ᶠ n in P.along, c * (P.tick n / e) + d ≤ P.tick n / 3 := by
+-  obtain ⟨e, he⟩ := exists_gt (max (6*c) 0)
+-  obtain ⟨he, ep⟩ := max_lt_iff.mp he
+-  refine ⟨e, ep, ?_⟩
+-  filter_upwards [P.tick_top.eventually (eventually_ge_atTop (6*d))] with n hn
+-  have h : 6*c * (P.tick n / e) ≤ P.tick n := by
+-    rw [← mul_div_assoc, div_le_iff₀ ep, mul_comm _ e]
+-    exact mul_le_mul_of_nonneg_right he.le (P.tick_nonneg _)
+-  linarith
+-
+-lemma sonde_ok :
+-    ∀ᶠ n in P.along, ∃ he : P.Sep (f.E n.2), ∀ M, (P.sonde he M).Small (P.tick n / 3) := by
+-  obtain ⟨e, ep, h⟩ := soaks P (card P.L.Cell * (P.pages * 2))
+-    (card P.L.Cell * (P.pages + log (card P.B.Label)))
+-  filter_upwards [h, f.tame ep] with n hn ht
+-  refine ⟨ht.injective, fun M =>
+-    (P.L.grid_small _ (P.wave_small ht.injective ht (P.freq M))).mono ?_⟩
+-  exact le_trans (le_of_eq (by ring)) hn
+-
+-/-! ### Cost of tile gauges
+-Only finitely many different parameters can occur (apart from evaluation index).
+--/
+-
+-section Gauge
+-variable (a : GL P.T P.Zn) (c : P.Znˣ)
+-
+-private def exactSys (r : ℕ) : P.L.System where
+-  C := P.C
+-  ℓ := P.link (f.E r)
+-  twist := a
+-  p := P.padC c
+-  padRep := P.padC_rep c
+-
+-private abbrev MildMat (P : Config) (g : ℕ → Matrix P.L.Reg P.L.Reg ℂ) :=
+-  ∀ i j, P.α.s.Mild (fun r => g r i j)
+-
+-private lemma mild_mat_mul {g h} (hg : MildMat P g) (hh : MildMat P h) :
+-    MildMat P (fun r => g r * h r) := by
+-  intro i j
+-  apply ExpScale.mild_sum
+-  exact fun k _ => (hg i k).mul (hh k j)
+-
+-private lemma mild_XB (x y) :
+-    MildMat P (fun r => (f.exactSys a c r).XB x y) :=
+-  fun i j => (P.rep_xBlock (P.padC c)
+-    ((P.L.repeatRows a).val * castZ[P.Zn] x * y) (f.rep_exact x) i j).mild
+-
+-private lemma mild_HB (g) :
+-    MildMat P (fun r => (f.exactSys a c r).HB g) :=
+-  fun i j => P.α.s.mild_const ((f.exactSys a c 0).HB g i j)
+-
+-private lemma mild_YB (y) :
+-    MildMat P (fun r => (f.exactSys a c r).YB y) :=
+-  fun i j => P.α.s.mild_const ((f.exactSys a c 0).YB y i j)
+-
+-private lemma here_eventually (s : P.L.Shell P.H) :
+-    ∀ᶠ n in P.along, (P.baseChart.here (f.exactSys a c n.2) s).Small (P.tick n / 3) := by
+-  let g r := P.baseChart.here (f.exactSys a c r) s
+-  let x := P.baseChart.repX (f.exactSys a c 0) s
+-  have h : MildMat P (fun r => (g r).mat) := mild_mat_mul (f.mild_HB a c (P.tile s.2))
+-    (mild_mat_mul (f.mild_YB a c (P.baseChart.lo s)) (f.mild_XB a c x (P.baseChart.hi s)))
+-  have h' : MildMat P (fun r => (g r).inv) := mild_mat_mul (f.mild_XB a c (-x) (P.baseChart.hi s))
+-    (mild_mat_mul (f.mild_YB a c (-P.baseChart.lo s)) (f.mild_HB a c (P.tile s.2)⁻¹))
+-  have low (m) (hm : MildMat P m) :
+-      ∀ᶠ n in P.along, MatSmall (P.tick n / 3) (m n.2) :=
+-    eventually_all.mpr fun i => eventually_all.mpr fun j => P.tick_for_mild (hm i j) (by norm_num)
+-  exact ((low _ h).and (low _ h')).mono fun _ h => ⟨h.1,h.2⟩
+-
+-end Gauge
+-
+-lemma gauges_ok :
+-    ∀ᶠ n in P.along, ∃ he : P.Sep (f.E n.2),
+-      (P.refDecoder (P.length n) he).Small (P.tick n) ∧
+-      ∀ M, (P.saveDecoder (P.length n) M he).Small (P.tick n) := by
+-  have hr := eventually_all.mpr fun a => eventually_all.mpr fun c =>
+-    eventually_all.mpr (f.here_eventually a c)
+-  filter_upwards [f.sonde_ok, hr,
+-    P.tick_top.eventually (eventually_ge_atTop (3 * log (card P.L.Reg)))] with n hg hn hd
+-  obtain ⟨he, hs⟩ := hg
+-  refine ⟨he, ?_, fun M => ?_⟩
+-  · apply Coord.Small.reindex
+-    apply Coord.Small.symm
+-    exact Coord.blockDiagonal_small fun _ => (hs P.home).mono (by linarith [P.tick_nonneg n])
+-  · apply Coord.Small.reindex
+-    apply Coord.Small.symm
+-    refine Coord.blockDiagonal_small fun s => ?_
+-    have hl :
+-        ((P.chart _ M.σ).here (P.sys (f.E n.2) M.σ) s).Small (P.tick n / 3) :=
+-      hn (P.twist M.σ) (P.cyc M.σ) (s.1, P.head _ M s.2)
+-    exact (hl.comp (hs M)).mono (by linarith)
+-
+-/-- Simultaneous tuning for all letters. -/
+-lemma tune :
+-    ∀ᶠ n in P.along, P.Tuned (P.length n) (f.wireTap n.2) (f.E n.2) := by
+-  have low :
+-      ∀ᶠ n in P.along, ∀ c z d a b, MatSmall (P.tick n)
+-        (P.L.xBlock (P.padC c) z (f.heard d a b n.2)) := by
+-    simp only [MatSmall, eventually_all]
+-    intro c z d a b i j
+-    simpa using P.tick_for_mild (f.mild_heard d a b (P.padC c) z i j) one_pos
+-  have err :=
+-    eventually_all.mpr fun c => eventually_all.mpr fun z => eventually_all.mpr fun d =>
+-    eventually_all.mpr fun a => eventually_all.mpr fun b =>
+-    eventually_all.mpr fun i => eventually_all.mpr fun j =>
+-    P.tiny_along (f.residual d a b (P.padC c) z i j)
+-  filter_upwards [P.along_ultra.eventually f.stable, f.gauges_ok, low, err]
+-    with n h hg hl he
+-  obtain ⟨sep, h₁, h₂⟩ := hg
+-  refine ⟨sep, h₁, h₂, fun M d a b => ?_, fun M d a b => ?_⟩
+-  · rw [P.map_mechX _ _ _ _ _ _ (h M)]
+-    apply MatSmall.route
+-    exact fun _ => hl _ _ d a b
+-  · rw [P.map_mechX _ _ _ _ _ _ (h M), grad_X, exact_X]
+-    intro i j
+-    rw [Matrix.sub_apply, rawX, rawX, route_apply, route_apply]
+-    split_ifs
+-    · exact he _ _ d a b i.1 j.1
+-    · rw [sub_zero, norm_zero]; exact exp_nonneg _
+-
+-end Feed
+-
+-end
+-
+-/-!
+-## Paying for and issuing instructions
+-
+-Jets have growing lengths but all arithmetic data outside the drive
+-have controlled *joint* height as they simply replicate an
+-already fixed finite layout of height O(scale). Thus we can issue
+-column instructions at unbounded price scale once all numerical
+-resource bounds are verified.
+--/
+-
+ section
+ 
+ open Instructions Real
+-
+-private lemma tick_matHeight {X m n : Type} [Fintype X] [Fintype m] [Fintype n]
+-    (g : ℕ → X → Matrix m n qbar)
+-    (h : ∀ x i j, P.α.s.HeightO (fun r => g r x i j)) :
+-    ∀ᶠ n in P.along, MatHeight (P.tick n) (g n.2) := by
+-  obtain ⟨c, _, hc⟩ := P.α.s.isBigO_B_iff.mp
+-    (ExpScale.affineHeightO (fun z : X × m × n => h z.1 z.2.1 z.2.2))
+-  filter_upwards [P.along_ultra.eventually hc, P.tick_gain c one_pos] with k hk he
+-  exact matHeight_iff.mpr ((le_abs_self _).trans (hk.trans (by simpa using he)))
+-
+-private lemma height_magnetX (f : P.Feed) :
+-    ∀ᶠ n in P.along, ∀ d b,
+-      MatHeight (P.tick n) (fun a => P.mechX (P.length n) (f.wireTap n.2) d a b) := by
+-  simp only [eventually_all]
+-  intro d b
+-  let g r (x : d.Arg × P.L.ZDir P.Zn) :=
+-    P.L.xBlock P.padQ x.2 (P.readX (f.wireTap r) d x.1 b)
+-  filter_upwards [P.tick_matHeight g (fun _ => f.height_xBlock _ _ _ _ _)] with n hn
+-  refine hn.restrict fun a i j => ?_
+-  rw [mechX, rawX, route_apply]
+-  split_ifs
+-  · exact fun _ => ⟨(a,_), _, _, rfl⟩
+-  · simp
+-
+-private lemma height_magnetY :
+-    ∀ᶠ n in P.along, ∀ d b, SmallHeight (P.tick n) (P.mechY (P.length n) d b) := by
+-  simp only [eventually_all]
+-  intro d b
+-  filter_upwards [P.tick_matHeight
+-    (fun _ (_ : Unit) => P.L.yBlock (castZ[qbar] (P.dirY d b)))
+-    (fun _ _ _ => P.α.s.heightO_const _)] with n hn
+-  refine hn.restrict fun _ i j => ?_
+-  rw [mechY, rawY, route_apply]
+-  split_ifs
+-  · exact fun _ => ⟨(), _, _, rfl⟩
+-  · simp
+-
+ /-- Remaining resource bounds. -/
+ public structure CanIssue : Prop where
+@@ -480,20 +45,16 @@
+   exact ((hh.eval _).kronecker SmallHeight.one).reindex _ _
+ 
+-private lemma issue (f : P.Feed) :
+-    ∀ᶠ n in P.along, ∃ C : Columns P.B, C.Valid P.s.β P.wtMax (P.price (P.length n)) := by
+-  have instr : ∀ᶠ m in atTop, Nonempty (P.Instrument m) :=
+-    ((eventually_ge_atTop _).and (eventually_ge_atTop _)).mono
+-      fun _ h => P.works.gate W.cost h.1 h.2 W.rep
+-  filter_upwards [P.height_magnetX f, P.height_magnetY, f.tune,
+-    P.length_top.eventually (eventually_gt_atTop 0), P.length_top.eventually W.timed,
+-    P.length_top.eventually instr] with n hX hY U hz T hg
+-  have : NeZero (P.length n) := ⟨hz.ne'⟩
+-  obtain ⟨g⟩ := hg
++
++public lemma finiteIssue {m : ℕ} [NeZero m] (u : P.T → qbar) (E : P.B.W → ℂ)
++    (T : P.Timed m) (U : P.Tuned m u E) (g : P.Instrument m)
++    (hX : ∀ d b, MatHeight (token m) (fun a => P.mechX m u d a b))
++    (hY : ∀ d b, SmallHeight (token m) (P.mechY m d b)) :
++    ∃ C : Columns P.B, C.Valid P.s.β P.wtMax (P.price m) := by
+   refine ⟨_, valid_columns T U g ?_⟩
+   intro d
+-  have le : P.tick n ≤ P.allowance (P.length n) / 16 := by
+-    unfold tick token; linarith [T.spend, T.length]
+-  have hh (l) : MatHeight (P.allowance (P.length n) / 16)
+-      (fun a => P.letter (f.wireTap n.2) g d a l) := by
++  have le : token m ≤ P.allowance m / 16 := by
++    unfold token; linarith [T.spend, T.length]
++  have hh (l) : MatHeight (P.allowance m / 16)
++      (fun a => P.letter u g d a l) := by
+     cases l <;> simp only [letter]
+     case X => exact (hX _ _).mono le
+@@ -504,16 +65,4 @@
+   linarith [T.dim]
+ 
+-/-- Column instructions occur at arbitrarily high price. -/
+-public lemma CanIssue.frequent :
+-    ∃ᶠ D in atTop, ∃ C : Columns P.B, C.Valid P.s.β P.wtMax D := by
+-  obtain ⟨f⟩ := P.exists_feed
+-  have hp : Tendsto (P.price ∘ P.length) P.along atTop :=
+-    (tendsto_natCast_atTop_atTop.comp P.length_top).const_mul_atTop
+-      (by have := NeZero.pos P.B.b; positivity)
+-  intro h
+-  obtain ⟨k,hk⟩ := (eventually_curry_iff.mp ((issue W f).and (hp.eventually h))).exists
+-  obtain ⟨r,h₁,h₂⟩ := hk.exists
+-  exact h₂ h₁
+-
+ end
+ 
+--- a/OAI/NumberTheory/Transcendence/Exponential/Lift/Spec.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Lift/Spec.lean
+@@ -1,2 +1,4 @@
++-- Adapted from openai/math for Spectrum and ELEGANCE, December 2026.
++-- See NOTICE.md and origin/sources.tsv for the base revision and changes.
+ module
+ 
+@@ -37,5 +39,4 @@
+   [nfF : NumberField F]
+   [nfK : NumberField K]
+-  α : Scale
+   β : qbar
+   ι : Type
+@@ -46,8 +47,5 @@
+   x : ι → ℤ
+   M : (i : B.Island) → B.I i → Matrix (B.I i) (Mon ι d) ℤ
+-  ev : B.W → ℂ
+-  u : (i : B.Island) → B.Slot → B.I i → Mon ι d → ℂ
+   β_mem : (β : ℂ) ∈ K
+-  decks : ∃ c ≤ B.b, V.HasDecks False 1 c
+   card_ι : Nat.card ι ≤ B.b
+   card_Mon : Nat.card (Mon ι d) ≤ B.b
+@@ -55,11 +53,4 @@
+   x_le (t) : (x t).natAbs ≤ B.b
+   M_le (i j a m) : |(M i j a m : ℝ)| ≤ Real.exp B.b
+-  ev_indep : LinearIndependent ℚ ev
+-  u_light (i k j m) :
+-    ∃ v, α.Light v ∧ α.Rep v (u i k j m) ∧ ∀ᶠ r in α.ultra, v r ∈ K
+-  law (i k j) :
+-    (α.ι (Complex.exp β)) ^ B.pos i k •
+-        (u i k j ᵥ* affMat d (V.P.val.map α.ι) 0) =
+-      (ev ᵥ* (B.T i k).map (Int.castRingHom ℂ)) ᵥ* (M i j).map (Int.castRingHom ℂ)
+ 
+ namespace Seed
+--- a/OAI/NumberTheory/Transcendence/Exponential/Probe/Global.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Probe/Global.lean
+@@ -1,2 +1,4 @@
++-- Adapted from openai/math for Spectrum and ELEGANCE, December 2026.
++-- See NOTICE.md and origin/sources.tsv for the base revision and changes.
+ module
+ 
+@@ -522,2 +524,20 @@
+ 
+ end OAI.NumberTheory.Transcendence.Exponential.Probe
++
++namespace OAI.NumberTheory.Transcendence.Exponential.Probe
++open Arith
++public theorem finiteCRT {B : Board} (S : Lift.Seed B) (Γ : Subgroup GQ)
++    (hF : Γ ≤ GK S.F) (hK : Γ ≤ GK S.K) {I : Type} [Fintype I]
++    {p : I → Nat.Primes} {K : Kit} {C f : ℕ}
++    (hp : Function.Injective p) (hn : K.n = ∏ i, (p i : ℕ))
++    (h : (B.expand K).Budget p C f) (ha : ∀ i, Admits S Γ hF (p i) C f) :
++    let S' : Lift.Seed (B.expand K) := { S with }
++    (∃ κ : (ZMod K.n)ˣ, S'.Activates κ) ∧
++    ∃ pad, (B.expand K).Reference pad ∧ S'.Saves pad := by
++  intro S'
++  obtain ⟨R⟩ := Board.CRT.exists_crt (B := B.expand K) hp hn
++  have ha' (i : I) : Admits S' Γ hF (p i) C f := by
++    obtain ⟨act,P,hP⟩ := ha i
++    exact ⟨act, { P with }, hP⟩
++  exact R.lift S' h hF hK ha'
++end OAI.NumberTheory.Transcendence.Exponential.Probe
+--- a/OAI/NumberTheory/Transcendence/Exponential/Probe/Numeric.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Probe/Numeric.lean
+@@ -1,3 +1,10 @@
++-- Adapted from openai/math for Spectrum and ELEGANCE, December 2026.
++-- See NOTICE.md and origin/sources.tsv for the base revision and changes.
++-- Modified by ELEGANCE J29, 2026-12-27. Reduced log scale and recalibrated bounds.
++-- ELEGANCE J28, 26 December 2026. Revised geometry, precision and quantitative parameters.
++-- ELEGANCE J22. 2026-12-26. Tightened Braid width, rank, mesh and board scale.
++-- ELEGANCE J21. Modified quantitative scales and constants, 2026-12-26.
+ module
++-- ELEGANCE J19. Modified quantitative bounds, 2026-12-26.
+ 
+ public import OAI.NumberTheory.Transcendence.Exponential.Probe.Global
+@@ -32,10 +39,10 @@
+ namespace Board
+ 
+-def width (e : ℕ) : ℕ := 2 * e^2 + e + 1
++@[expose] public def width (e : ℕ) : ℕ := 2 * e^2 + e + 1
+ 
+ theorem width_mono : Monotone width := fun _ _ h => by unfold width; gcongr
+ 
+ /-- Fixed thresholds on s. -/
+-structure Large (C s : ℕ) : Prop where
++public structure Large (C s : ℕ) : Prop where
+   abs : (10610 : ℝ) ≤ s
+   coeff : 2*C ≤ s
+@@ -65,5 +72,5 @@
+   last : log B.n - log B.U ∈ Set.Icc ((B.b : ℝ)^50 * B.s) ((B.b : ℝ)^50 * (2 * B.s))
+ 
+-abbrev Index (t : ℕ) :=
++public abbrev Index (t : ℕ) :=
+   (Fin (t^100) ⊕ Fin (t^50)) ⊕ Fin (t^50)
+ 
+@@ -90,5 +97,5 @@
+ theorem s0 : 0 < s := zero_lt_one.trans_le P.s1
+ 
+-theorem sbPow {k : ℕ} (hk : k ≤ 100000000) : s^k ≤ b :=
++theorem sbPow {k : ℕ} (hk : k ≤ 92) : s^k ≤ b :=
+   (pow_le_pow_right₀ P.s1 hk).trans (by exact_mod_cast P.b_low)
+ 
+@@ -150,7 +157,7 @@
+     d' * log B.n ≤ d * log B.m * (1 + (s^30)⁻¹) := by
+   have hd : (d : ℝ) ≤ d' := by exact_mod_cast P.d_le
+-  have hd1 : ((d' : ℝ)-d) * s^100 ≤ d := by
++  have hd1 : ((d' : ℝ)-d) * s^31 ≤ d := by
+     rw [← Nat.cast_sub P.d_le]; exact_mod_cast P.d_gap
+-  have hs : s^30 * 4 ≤ s^100 := calc
++  have hs : s^30 * 4 ≤ s^31 := calc
+     _ ≤ s^31 := by rw [pow_succ s 30]; gcongr; linarith only [P.abs]
+     _ ≤ _ := pow_le_pow_right₀ P.s1 (by decide)
+@@ -244,5 +251,5 @@
+   (mul_pos (Nat.cast_pos.mpr Nat.card_pos) (pow_pos P.b0 _)).trans_le P.total_ge
+ 
+-theorem total_s : s^100000000 ≤ B.N :=
++theorem total_s : s^92 ≤ B.N :=
+   (P.sbPow le_rfl).trans (calc
+     _ ≤ b^100 := le_self_pow₀ P.b1 (by decide)
+@@ -273,15 +280,21 @@
+ 
+ theorem tiny {x y : ℝ} (hx : 0 < x) (hy : 0 < y)
+-    (h : b^50 ≤ log y - log x) {k : ℕ} (hk : k ≤ 100000000) :
++    (h : b^50 ≤ log y - log x) {k : ℕ} (hk : k ≤ 3000000) :
+     ((Nat.card B.Ia : ℝ) + Nat.card B.Ib) * x / y ≤ (s^k)⁻¹ := by
+   rw [← one_div, div_le_div_iff₀ hy (pow_pos P.s0 _), one_mul, mul_right_comm]
+   apply (le_div_iff₀ hx).mp
+   calc
+-    _ ≤ b^10503 * b :=
+-      mul_le_mul P.args_le (P.sbPow hk) (pow_nonneg P.s0.le _) (pow_nonneg P.b0.le _)
+-    _ ≤ exp s := by rw [← pow_succ]; exact (P.bmono (by decide)).trans P.bExp
++    _ ≤ b^10503 * b^3000000 :=
++      mul_le_mul P.args_le ((pow_le_pow_left₀ P.s0.le P.sb k).trans (P.bmono hk))
++        (pow_nonneg P.s0.le _) (pow_nonneg P.b0.le _)
+     _ ≤ _ := by
+-      rw [← Real.le_log_iff_exp_le (div_pos hy hx), Real.log_div hy.ne' hx.ne']
+-      exact P.sb.trans ((le_self_pow₀ P.b1 (by decide)).trans h)
++      rw [← pow_add, ← Real.log_le_log_iff (pow_pos P.b0 _) (div_pos hy hx), Real.log_div hy.ne' hx.ne', Real.log_pow]
++      refine le_trans ?_ h
++      calc
++        _ ≤ b^49 * b := by
++          apply mul_le_mul _ (Real.log_le_self P.b0.le) (Real.log_nonneg P.b1) (by positivity)
++          exact le_trans (by norm_num : ((↑(10503+3000000:ℕ)):ℝ) ≤ (2:ℝ)^49)
++            (pow_le_pow_left₀ (by norm_num) P.b2 _)
++        _ = b^50 := (pow_succ b 49).symm
+ 
+ /-- Signal space pays for all reads, up to a small relative loss. -/
+@@ -330,4 +343,8 @@
+ 
+ theorem valid : B.Valid := by
++  have small : b * 2^35 ≤ b^50 := by
++    calc
++      _ ≤ b * b^35 := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by norm_num) P.b2 35) P.b0.le
++      _ ≤ _ := by rw [← pow_succ']; exact P.bmono (by decide)
+   have hn : 0 < (B.n : ℝ) := Nat.cast_pos.mpr (NeZero.pos _)
+   have hm : 0 < (B.m : ℝ) := Nat.cast_pos.mpr (NeZero.pos _)
+@@ -344,5 +361,5 @@
+     stride_high := P.stride_high
+     ib_le := P.ib_eq.trans_le ((Nat.mul_le_mul_left _ P.e_le).trans P.coeff)
+-    n_low := P.n_low
++    n_low := small.trans ((P.bmono (by decide)).trans P.n_low)
+     n_high := P.nHigh
+     m_dvd := P.dvd
+@@ -351,6 +368,6 @@
+     U_lt_n := Nat.cast_lt.mp ((Real.log_lt_log_iff hu hn).mp P.un)
+     m_gap := P.gap
+-    U_gap := P.last_low
+-    m_U_gap := P.rail_low
++    U_gap := small.trans P.last_low
++    m_U_gap := small.trans P.rail_low
+     card_W := P.width
+     card_M := P.card_M.trans_le P.d_room
+@@ -483,5 +500,5 @@
+ -- (there is no large closed-power evaluation here).
+ set_option exponentiation.threshold 100000000 in
+-theorem allocate {B : Board} {C e d d' : ℕ}
++public theorem allocate {B : Board} {C e d d' : ℕ}
+     (hL : Large C B.s) (h : B.Model C e d d') (p : Index B.b → Nat.Primes)
+     (hp : ∀ i, log (p i : ℕ) ∈ Set.Icc (B.s : ℝ) (2*B.s)) :
+--- a/OAI/NumberTheory/Transcendence/Exponential/Probe/Packet.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Probe/Packet.lean
+@@ -1,3 +1,9 @@
++-- Adapted from openai/math for Spectrum and ELEGANCE, December 2026.
++-- See NOTICE.md and origin/sources.tsv for the base revision and changes.
++-- ELEGANCE J28, 26 December 2026. Revised geometry, precision and quantitative parameters.
++-- ELEGANCE J22. 2026-12-26. Tightened Braid width, rank, mesh and board scale.
++-- ELEGANCE J21. Modified quantitative scales and constants, 2026-12-26.
+ module
++-- ELEGANCE J19. Modified quantitative bounds, 2026-12-26.
+ 
+ public import OAI.NumberTheory.Transcendence.Exponential.Probe.Basic
+@@ -61,9 +67,9 @@
+   e_le : e ≤ C
+   d_le : d ≤ d'
+-  d_gap : (d' - d) * B.s ^ 100 ≤ d
+-  b_low : B.s ^ 100000000 ≤ B.b
++  d_gap : (d' - d) * B.s^31 ≤ d
++  b_low : B.s ^ 92 ≤ B.b
+   b_high : B.b ≤ B.s ^ C
+-  L_eq : B.L = B.s ^ 100000000
+-  stride_low : 10 ^ 1000 ≤ B.stride
++  L_eq : B.L = B.s ^ 92
++  stride_low : 10^10 ≤ B.stride
+   stride_high : B.stride ≤ B.b
+   ib_eq : B.ib = 2 * e
+--- a/OAI/NumberTheory/Transcendence/Exponential/Probe/Valid.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Probe/Valid.lean
+@@ -1,3 +1,10 @@
++-- Adapted from openai/math for Spectrum and ELEGANCE, December 2026.
++-- See NOTICE.md and origin/sources.tsv for the base revision and changes.
++-- Modified by ELEGANCE J29, 2026-12-27. Reduced log scale and recalibrated bounds.
++-- ELEGANCE J28, 26 December 2026. Revised geometry, precision and quantitative parameters.
++-- ELEGANCE J22. 2026-12-26. Tightened Braid width, rank, mesh and board scale.
++-- ELEGANCE J21. Modified quantitative scales and constants, 2026-12-26.
+ module
++-- ELEGANCE J19. Modified quantitative bounds, 2026-12-26.
+ 
+ public import OAI.NumberTheory.Transcendence.Exponential.Probe.Basic
+@@ -38,12 +45,12 @@
+ structure Valid : Prop where
+   s_low : 2 ≤ B.s
+-  b_low : B.s ^ 100000000 ≤ B.b
+-  L_eq : B.L = B.s ^ 100000000
++  b_low : B.s ^ 92 ≤ B.b
++  L_eq : B.L = B.s ^ 92
+   r_eq : B.r = 2 * B.b ^ 10000
+   c_eq : B.c = B.b ^ 500
+-  stride_low : 10 ^ 1000 ≤ B.stride
++  stride_low : 10^10 ≤ B.stride
+   stride_high : B.stride ≤ B.b
+   ib_le : B.ib ≤ B.s
+-  n_low : (B.b : ℝ) ^ 100 ≤ Real.log B.n
++  n_low : (B.b : ℝ) * 2^35 ≤ Real.log B.n
+   n_high : Real.log B.n ≤ (B.b : ℝ) ^ 101
+   m_dvd : B.m ∣ B.n
+@@ -52,6 +59,6 @@
+   U_lt_n : B.U < B.n
+   m_gap : Real.log B.n - Real.log B.m ≤ (B.b : ℝ) ^ 60
+-  U_gap : (B.b : ℝ) ^ 50 ≤ Real.log B.n - Real.log B.U
+-  m_U_gap : (B.b : ℝ) ^ 50 ≤ Real.log B.U - Real.log B.m
++  U_gap : (B.b : ℝ) * 2^35 ≤ Real.log B.n - Real.log B.U
++  m_U_gap : (B.b : ℝ) * 2^35 ≤ Real.log B.U - Real.log B.m
+   card_W : Nat.card B.W ≤ B.b
+   card_M : Nat.card B.M ≤ B.b
+@@ -59,6 +66,6 @@
+   T_le (i k w j) : |(B.T i k w j : ℝ)| ≤ Real.exp B.b
+   N_pos : 0 < B.N
+-  N_s : (B.s : ℝ) ^ 100000000 ≤ B.N
+-  N_low : (B.r : ℝ) * B.c * (B.b : ℝ) ^ 99 ≤ B.N
++  N_s : (B.s : ℝ) ^ 92 ≤ B.N
++  N_low : (B.r : ℝ) * B.c * (B.b : ℝ) ^ 1 ≤ B.N
+   N_high : B.N ≤ (B.b : ℝ) ^ 10610
+   log_N : Real.log B.N ≤ Real.log B.n / (B.s : ℝ) ^ 30
+--- a/OAI/NumberTheory/Transcendence/Exponential/Readout/Decoder.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Readout/Decoder.lean
+@@ -1,3 +1,8 @@
++-- Adapted from openai/math for Spectrum and ELEGANCE, December 2026.
++-- See NOTICE.md and origin/sources.tsv for the base revision and changes.
++-- ELEGANCE J28, 26 December 2026. Revised geometry, precision and quantitative parameters.
++-- ELEGANCE J22. 2026-12-26. Tightened Braid width, rank, mesh and board scale.
+ module
++-- ELEGANCE J19. Modified quantitative bounds, 2026-12-26.
+ 
+ public import OAI.NumberTheory.Transcendence.Exponential.Readout.Defs
+@@ -69,5 +74,5 @@
+     exact mul_le_mul_of_nonneg (by exact_mod_cast hI) h (by positivity) (by positivity)
+   refine ⟨?_, hv.log_N, ?_, ?_, ?_⟩
+-  · exact (pow_le_pow_right₀ hs (by decide : 30 ≤ 100000000)).trans hv.N_s
++  · exact (pow_le_pow_right₀ hs (by decide : 30 ≤ 92)).trans hv.N_s
+   · change _ ≤ 10 * B.N
+     refine le_trans ?_ (mul_le_mul_of_nonneg_right (by norm_num : (2:ℝ) ≤ 10) hv.N_pos.le)
+--- a/OAI/NumberTheory/Transcendence/Exponential/Readout/Defs.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Readout/Defs.lean
+@@ -1,3 +1,8 @@
++-- Adapted from openai/math for Spectrum and ELEGANCE, December 2026.
++-- See NOTICE.md and origin/sources.tsv for the base revision and changes.
++-- ELEGANCE J28, 26 December 2026. Revised geometry, precision and quantitative parameters.
++-- ELEGANCE J22. 2026-12-26. Tightened Braid width, rank, mesh and board scale.
+ module
++-- ELEGANCE J19. Modified quantitative bounds, 2026-12-26.
+ 
+ public import OAI.NumberTheory.Transcendence.Exponential.Probe.Valid
+@@ -37,5 +42,5 @@
+ gates, allowing also rank errors. -/
+ def Reference (ga : B.RailA → Matrix S S ℂ) (gb : B.RailB → Matrix S S ℂ) : Prop :=
+-  let r := (B.s : ℝ)^(-2000000 : ℤ) * Nat.card S
++  let r := (B.s : ℝ)^(-44 : ℤ) * Nat.card S
+   let h := -(D ^ (0.9 : ℝ))
+   ∃ (Aux : Type) (_ : Fintype Aux) (_ : DecidableEq Aux)
+@@ -47,8 +52,8 @@
+ 
+ def Save (ga : B.RailA → Matrix S S ℂ) (gb : B.RailB → Matrix S S ℂ) : Prop :=
+-  (∀ x, MatSmall ((B.s : ℝ)^200 * D) (ga x)) ∧
+-  (∀ y, MatSmall ((B.s : ℝ)^200 * D) (gb y)) ∧
++  (∀ x, MatSmall ((B.s : ℝ)^4 * D) (ga x)) ∧
++  (∀ y, MatSmall ((B.s : ℝ)^4 * D) (gb y)) ∧
+   Braid.CleanNear B.s B.n B.payloadA B.N
+-    ((B.s : ℝ)^(-2000000 : ℤ) * Nat.card S) (-((B.s : ℝ)^2000000 * D)) ga gb
++    ((B.s : ℝ)^(-44 : ℤ) * Nat.card S) (-((B.s : ℝ)^44 * D)) ga gb
+ 
+ end
+@@ -57,11 +62,11 @@
+ 
+ def NoApprox : Prop :=
+-  ∀ᶠ s : ℕ in atTop, ∀ B : Board, B.s = s → B.Valid →
++  ∀ s : ℕ, 10^10 ≤ s → ∀ B : Board, B.s = s → B.Valid →
+     ∀ a : ZMod B.n → ℂ, Function.Injective a → (∀ z, ‖a z‖ = 1) →
+     ∀ᶠ D : ℝ in atTop, ∀ (S : Type) [Fintype S] [Nonempty S],
+       logCard S ≤ D ^ (0.0001 : ℝ) →
+       ∀ (A : B.RailA → Matrix S S qbar) (C : B.RailB → Matrix S S qbar),
+-      affineHeight (fun i : B.RailA × S × S => A i.1 i.2.1 i.2.2) ≤ (B.s : ℝ)^100 * D →
+-      affineHeight (fun i : B.RailB × S × S => C i.1 i.2.1 i.2.2) ≤ (B.s : ℝ)^100 * D →
++      affineHeight (fun i : B.RailA × S × S => A i.1 i.2.1 i.2.2) ≤ (B.s : ℝ)^3 * D →
++      affineHeight (fun i : B.RailB × S × S => C i.1 i.2.1 i.2.2) ≤ (B.s : ℝ)^3 * D →
+       Reference B a D (fun x => (A x).map (↑)) (fun y => (C y).map (↑)) →
+       ¬ Often (1 / B.s) (fun σ => Save B D
+--- a/OAI/NumberTheory/Transcendence/Exponential/Readout/Final.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Readout/Final.lean
+@@ -1,3 +1,8 @@
++-- Adapted from openai/math for Spectrum and ELEGANCE, December 2026.
++-- See NOTICE.md and origin/sources.tsv for the base revision and changes.
++-- ELEGANCE J28, 26 December 2026. Revised geometry, precision and quantitative parameters.
++-- ELEGANCE J22. 2026-12-26. Tightened Braid width, rank, mesh and board scale.
+ module
++-- ELEGANCE J19. Modified quantitative bounds, 2026-12-26.
+ 
+ public import OAI.NumberTheory.Transcendence.Exponential.Readout.Decoder
+@@ -162,5 +167,5 @@
+ 
+ private theorem rank_room {s : ℝ} (hs : 2 ≤ s) {c : ℝ} (hc : 0 ≤ c) :
+-    s ^ (-2000000 : ℤ) * c + s ^ (-3000000 : ℤ) * c ≤ s ^ (-1000000 : ℤ) * c := by
++    s ^ (-44 : ℤ) * c + s ^ (-3000000 : ℤ) * c ≤ s ^ (-43 : ℤ) * c := by
+   have hs1 : 1 ≤ s := (by norm_num : (1:ℝ) ≤ 2).trans hs
+   have hs0 : 0 < s := zero_lt_one.trans_le hs1
+@@ -168,8 +173,8 @@
+   refine mul_le_mul_of_nonneg_right ?_ hc
+   calc
+-    _ ≤ s ^ (-2000000 : ℤ) + s ^ (-2000000 : ℤ) :=
++    _ ≤ s ^ (-44 : ℤ) + s ^ (-44 : ℤ) :=
+       add_le_add le_rfl (zpow_le_zpow_right₀ hs1 (by decide))
+-    _ ≤ s ^ (-1999999 : ℤ) := by
+-      rw [← mul_two, show (-1999999 : ℤ) = -2000000 + 1 by decide, zpow_add_one₀ hs0.ne']
++    _ ≤ s ^ (-43 : ℤ) := by
++      rw [← mul_two, show (-43 : ℤ) = -44 + 1 by decide, zpow_add_one₀ hs0.ne']
+       exact mul_le_mul_of_nonneg_left hs (zpow_nonneg hs0.le _)
+     _ ≤ _ := zpow_le_zpow_right₀ hs1 (by decide)
+@@ -223,7 +228,7 @@
+     {G : Coord W W ℂ} (hg : G.Small (fee B h D))
+     {M : Matrix S S ℂ} {g g' : Coord W S ℂ} {A A' : Matrix W W ℂ}
+-    (hp : Near ((B.s : ℝ) ^ (-2000000 : ℤ) * Nat.card S) (-(D ^ (0.9 : ℝ))) (g.change g' M) A)
++    (hp : Near ((B.s : ℝ) ^ (-44 : ℤ) * Nat.card S) (-(D ^ (0.9 : ℝ))) (g.change g' M) A)
+     (hm : LowRank ((B.s : ℝ) ^ (-3000000 : ℤ) * Fintype.card W) (G.change G A - A')) :
+-    Near ((B.s : ℝ) ^ (-1000000 : ℤ) * Nat.card S) (error B h D)
++    Near ((B.s : ℝ) ^ (-43 : ℤ) * Nat.card S) (error B h D)
+       ((G.comp g).change (G.comp g') M) A' := by
+   rw [Coord.comp_change]
+@@ -240,5 +245,6 @@
+ 
+ theorem assemblyStepReadout (hnb : Braid.NoBraid) : NoApprox := by
+-  filter_upwards [hnb] with s hs
++  intro s hfloor
++  have hs := hnb s hfloor
+   intro B eq hv a hi ha
+   subst s

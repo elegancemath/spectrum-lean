@@ -1,0 +1,4 @@
+Original term accepted under a fresh name in the loaded environment.
+Altered term rejected by Lean4Lean.addDecl with declTypeMismatch.
+Inferred True. Expected Paper.TheoremOne. No pretty printer used.
+PASS

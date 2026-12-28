@@ -1,0 +1,8 @@
+total constants 584848
+imported modules 6991
+eligible records 580216
+skipped unsafe/partial 4632
+generated constructors and recursors 14051
+grouped inductive records 31
+expected addDecl calls 566134
+modules contributing eligible records 6736

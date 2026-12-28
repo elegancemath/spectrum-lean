@@ -1,0 +1,6 @@
+'IndependentStatement.exactStatement' depends on axioms: [propext, Classical.choice, Quot.sound]
+IndependentStatement.exactStatement :
+  have X := Real.exp 1 + Real.pi;
+  have C := 2 ^ (3 * 2 ^ 38 * 10 ^ 2782);
+  (∃ Q, 2 ≤ Q ∧ ∀ (q : ℕ), Q ≤ q → ∀ (p : ℤ), |X - ↑p / ↑q| ≥ ↑q ^ (-C)) ∧
+    Irrational X ∧ ↑2 ≤ irrationalityExponent X ∧ irrationalityExponent X ≤ ↑C ∧ 2 ^ 2 ^ 9281 < C ∧ C < 2 ^ 2 ^ 9282

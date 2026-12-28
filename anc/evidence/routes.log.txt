@@ -1,0 +1,17 @@
+contract Paper.TheoremOne in Printed
+contract Paper.exponent in Printed
+contract ExternalCheck.Statement in Challenge
+contract ExternalCheck.rate in Challenge
+contract ExternalCheck.required in Challenge
+contract ExternalCheck.magnitude in Challenge
+type OK Paper.theoremOne
+type OK Paper.positivePower
+Reached 50000 at Paper.theoremOne
+Reached 100000 at Paper.theoremOne
+Reached 50000 at Paper.main
+Reached 100000 at Paper.main
+primary 109500
+exact 109481
+common 109457
+union 109524
+OK

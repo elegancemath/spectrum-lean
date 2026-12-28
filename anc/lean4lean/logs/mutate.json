@@ -1,0 +1,14 @@
+{
+  "start_utc": "2026-12-28T07:57:02.102009+00:00",
+  "argv": [
+    "lean",
+    "-j2",
+    "-s65536",
+    "--run",
+    "../check/AttackControl.lean"
+  ],
+  "finish_utc": "2026-12-28T07:57:36.854373+00:00",
+  "seconds": 34.752,
+  "exit": 0,
+  "linux_maxrss_kib": 3555844
+}

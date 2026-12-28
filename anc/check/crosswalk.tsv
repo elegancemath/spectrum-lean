@@ -1,0 +1,329 @@
+step	section	claim	module	declaration
+01	1	Theorem 1. Constants and order of quantifiers	Finite25.Endpoint	OAI.NumberTheory.Transcendence.Finite25.One.amplify
+01	1	Theorem 1. Constants and order of quantifiers	Finite25.Endpoint	OAI.NumberTheory.Transcendence.Finite25.One.sReport
+01	1	Theorem 1. Constants and order of quantifiers	Finite25.Endpoint	OAI.NumberTheory.Transcendence.Finite25.One.Cprime
+01	1	Theorem 1. Constants and order of quantifiers	Finite25.Endpoint	OAI.NumberTheory.Transcendence.Finite25.One.Creport
+01	1	Theorem 1. Constants and order of quantifiers	Finite25.Ratio	OAI.NumberTheory.Transcendence.Finite25.X0
+01	1	Theorem 1. Printed statement and conventions	Printed	Paper.exponent
+01	1	Theorem 1. Printed statement and conventions	Printed	Paper.TheoremOne
+01	1	Theorem 1. Endpoint and both bounds	Compact29	Compact29.Claim
+01	1	Theorem 1. Endpoint and both bounds	Compact29	Compact29.checked
+01	1	Theorem 1. Direct proof	Paper	Paper.theoremOne
+01	1	Theorem 1. Explicit scale	Finite25.Statement	ELEGANCEMu.Goal
+01	1	Theorem 1. Explicit scale	Finite25.Statement	ELEGANCEMu.exponent
+02	1	Eventual bound, irrationality, real supremum and strict comparison	Finite25.Result	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.estimate
+02	1	Eventual bound, irrationality, real supremum and strict comparison	Finite25.Threshold	OAI.NumberTheory.Transcendence.Finite25.Bound
+02	1	Eventual bound, irrationality, real supremum and strict comparison	Finite25.Threshold	OAI.NumberTheory.Transcendence.Finite25.exponent
+02	1	Eventual bound, irrationality, real supremum and strict comparison	Finite25.Endpoint	OAI.NumberTheory.Transcendence.Finite25.irrational
+02	1	Eventual bound, irrationality, real supremum and strict comparison	Finite25.Endpoint	OAI.NumberTheory.Transcendence.Finite25.exponent_le
+02	1	Eventual bound, irrationality, real supremum and strict comparison	Finite25.Constants	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.better
+03	1	Extended real formulation and removal of coprimality in the uniform inequality	Challenge	ExternalCheck.interpret
+03	1	Extended real formulation and removal of coprimality in the uniform inequality	Challenge	ExternalCheck.test
+03	1	Extended real formulation and removal of coprimality in the uniform inequality	Challenge	ExternalCheck.Statement
+03	1	Extended real formulation and removal of coprimality in the uniform inequality	Challenge	ExternalCheck.rate
+03	1	Extended real formulation and removal of coprimality in the uniform inequality	Challenge	ExternalCheck.magnitude
+03	1	Extended real formulation and removal of coprimality in the uniform inequality	Printed	Paper.exponent
+03	1	Extended real formulation and removal of coprimality in the uniform inequality	Printed	Paper.TheoremOne
+03	1	Extended real formulation and removal of coprimality in the uniform inequality	Paper	Paper.mono
+03	1	Extended real formulation and removal of coprimality in the uniform inequality	Paper	Paper.main
+03	1	Extended real formulation and removal of coprimality in the uniform inequality	Paper	Paper.theoremOne
+03	1	Extended-real upper estimate	Finite25.Certificate	ELEGANCEMu.reduced
+03	1	Extended-real upper estimate	Finite25.Certificate	ELEGANCEMu.verified
+03	1	Coprime Dirichlet lower bound	MuAdd.Advance	ELEGANCEMu.dirichlet
+03	1	Coprime Dirichlet lower bound	MuAdd.Advance	ELEGANCEMu.hit_le
+03	1	Coprime Dirichlet lower bound	MuAdd.Advance	ELEGANCEMu.closed
+04	3	Proposition 2. Fixed s, subsequent price threshold	OAI.NumberTheory.Transcendence.Exponential.Instructions.Defs	OAI.NumberTheory.Transcendence.Exponential.Instructions.NoColumn
+04	3	Proposition 2. Fixed s, subsequent price threshold	OAI.NumberTheory.Transcendence.Exponential.Instructions.Defs	OAI.NumberTheory.Transcendence.Exponential.Instructions.Columns.Reference
+04	3	Proposition 2. Fixed s, subsequent price threshold	OAI.NumberTheory.Transcendence.Exponential.Instructions.Defs	OAI.NumberTheory.Transcendence.Exponential.Instructions.Columns.Saving
+04	3	Proposition 2. Fixed s, subsequent price threshold	OAI.NumberTheory.Transcendence.Exponential.Instructions.Defs	OAI.NumberTheory.Transcendence.Exponential.Instructions.Columns.Valid
+04	3	Proposition 2. Fixed s, subsequent price threshold	OAI.MinimalColumn	OAI.NumberTheory.Transcendence.Exponential.Instructions.NoColumn.assembled
+04	3	Proposition 2. Fixed s, subsequent price threshold	OAI.MinimalColumn	OAI.NumberTheory.Transcendence.Exponential.Braid.NoBraid.assembled
+04	3	Proposition 2. Fixed s, subsequent price threshold	OAI.MinimalColumn	OAI.NumberTheory.Transcendence.Exponential.Readout.NoApprox.assembled
+04a	3	Adapted polygon and two detours	OAI.NumberTheory.Transcendence.Exponential.Braid.Scene	OAI.NumberTheory.Transcendence.Exponential.Braid.Scene.exists_good
+04a	3	Adapted polygon and two detours	OAI.NumberTheory.Transcendence.Exponential.Braid.Scene	OAI.NumberTheory.Transcendence.Exponential.Braid.Scene.Good.rough_fee
+04a	3	Adapted polygon and two detours	OAI.NumberTheory.Transcendence.Exponential.Braid.Scene	OAI.NumberTheory.Transcendence.Exponential.Braid.Scene.Good.gap
+04a	3	Adapted polygon and two detours	OAI.NumberTheory.Transcendence.Exponential.Braid.Scene	OAI.NumberTheory.Transcendence.Exponential.Braid.Scene.Good.narrow
+04b	3	Improved support width and clean-channel margin	OAI.NumberTheory.Transcendence.Exponential.Braid.Channel	OAI.NumberTheory.Transcendence.Exponential.Braid.Shape.Regime.width22
+04b	3	Improved support width and clean-channel margin	OAI.NumberTheory.Transcendence.Exponential.Braid.Channel	OAI.NumberTheory.Transcendence.Exponential.Braid.Shape.Regime.channel_budget
+04b	3	Improved support width and clean-channel margin	OAI.NumberTheory.Transcendence.Exponential.Braid.Channel	OAI.NumberTheory.Transcendence.Exponential.Braid.Shape.Regime.channel_bound
+04b	3	Improved support width and clean-channel margin	OAI.NumberTheory.Transcendence.Exponential.Braid.Channel	_private.OAI.NumberTheory.Transcendence.Exponential.Braid.Channel.0.OAI.NumberTheory.Transcendence.Exponential.Braid.Shape.Regime.margin
+04c	3	Rank comparison at width 41/8	OAI.NumberTheory.Transcendence.Exponential.Braid.Run	OAI.NumberTheory.Transcendence.Exponential.Braid.Shape.Regime.rank_tiny
+04c	3	Rank comparison at width 41/8	OAI.NumberTheory.Transcendence.Exponential.Braid.Run	OAI.NumberTheory.Transcendence.Exponential.Braid.Shape.Regime.rough_drop
+04c	3	Rank comparison at width 41/8	OAI.NumberTheory.Transcendence.Exponential.Braid.Run	_private.OAI.NumberTheory.Transcendence.Exponential.Braid.Run.0.OAI.NumberTheory.Transcendence.Exponential.Braid.Shape.Regime.merge_exp
+04c	3	Rank comparison at width 41/8	OAI.NumberTheory.Transcendence.Exponential.Braid.Run	OAI.NumberTheory.Transcendence.Exponential.Braid.Shape.Regime.merge
+04c	3	Rank comparison at width 41/8	OAI.NumberTheory.Transcendence.Exponential.Braid.Run	OAI.NumberTheory.Transcendence.Exponential.Braid.Shape.Regime.crude
+04d	3	Height and precision in the tensor estimate for NoBraid	OAI.NumberTheory.Transcendence.Exponential.Braid.Obstruction	_private.OAI.NumberTheory.Transcendence.Exponential.Braid.Obstruction.0.OAI.NumberTheory.Transcendence.Exponential.Braid.H
+04d	3	Height and precision in the tensor estimate for NoBraid	OAI.NumberTheory.Transcendence.Exponential.Braid.Obstruction	_private.OAI.NumberTheory.Transcendence.Exponential.Braid.Obstruction.0.OAI.NumberTheory.Transcendence.Exponential.Braid.Q
+04d	3	Height and precision in the tensor estimate for NoBraid	OAI.NumberTheory.Transcendence.Exponential.Braid.Obstruction	_private.OAI.NumberTheory.Transcendence.Exponential.Braid.Obstruction.0.OAI.NumberTheory.Transcendence.Exponential.Braid.Scales.height
+04d	3	Height and precision in the tensor estimate for NoBraid	OAI.NumberTheory.Transcendence.Exponential.Braid.Obstruction	_private.OAI.NumberTheory.Transcendence.Exponential.Braid.Obstruction.0.OAI.NumberTheory.Transcendence.Exponential.Braid.Scales.ref_precision
+04d	3	Height and precision in the tensor estimate for NoBraid	OAI.NumberTheory.Transcendence.Exponential.Braid.Obstruction	_private.OAI.NumberTheory.Transcendence.Exponential.Braid.Obstruction.0.OAI.NumberTheory.Transcendence.Exponential.Braid.Scales.save_precision
+04d	3	Height and precision in the tensor estimate for NoBraid	OAI.NumberTheory.Transcendence.Exponential.Braid.Obstruction	OAI.NumberTheory.Transcendence.Exponential.Braid.NoBraid.assemblyStep
+04e	3	Board rate and squared length	OAI.NumberTheory.Transcendence.Exponential.Instructions.Scales	OAI.NumberTheory.Transcendence.Exponential.Instructions.rate
+04e	3	Board rate and squared length	OAI.NumberTheory.Transcendence.Exponential.Instructions.Scales	OAI.NumberTheory.Transcendence.Exponential.Instructions.Large.rate_sq
+05	3	Finite issue, timing, affordability and obstruction	OAI.NumberTheory.Transcendence.Exponential.Lift.Build	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.Tuned
+05	3	Finite issue, timing, affordability and obstruction	OAI.NumberTheory.Transcendence.Exponential.Lift.Build	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.valid_columns
+05	3	Finite issue, timing, affordability and obstruction	OAI.NumberTheory.Transcendence.Exponential.Lift.Issue	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.finiteIssue
+05	3	Finite issue, timing, affordability and obstruction	OAI.NumberTheory.Transcendence.Exponential.Lift.Close	OAI.NumberTheory.Transcendence.Exponential.Lift.finiteStop
+05	3	Finite issue, timing, affordability and obstruction	Paper	Paper.obstruction
+05a	3	Logarithmic gap for the integer coordinate step	OAI.NumberTheory.Transcendence.Exponential.Lift.Close	_private.OAI.NumberTheory.Transcendence.Exponential.Lift.Close.0.OAI.NumberTheory.Transcendence.Exponential.Lift.Config.gap_tame
+06	3	Two budgets	Finite25.Constants	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.first
+06	3	Two budgets	Finite25.Constants	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.second
+06	3	Two budgets	Finite25.Threshold	OAI.NumberTheory.Transcendence.Finite25.budget
+07	4	Mixed bound at minus one and transcendental coordinate	OAI.NumberTheory.Transcendence.Exponential.ME.Spec	OAI.NumberTheory.Transcendence.Exponential.ME.TateSeparation
+07	4	Mixed bound at minus one and transcendental coordinate	OAI.NumberTheory.Transcendence.Exponential.ME.Source	OAI.NumberTheory.Transcendence.Exponential.ME.TateSeparation.assemblyStep
+07	4	Mixed bound at minus one and transcendental coordinate	Finite25.Coordinate	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.tate
+07	4	Mixed bound at minus one and transcendental coordinate	Finite25.Coordinate	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.ratio_trans
+07	4	Mixed bound at minus one and transcendental coordinate	Finite25.Coordinate	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.coordinate
+07	4	Mixed bound at minus one and transcendental coordinate	Finite25.Code	OAI.NumberTheory.Transcendence.Finite25.One.y0
+08	4	Derivation, vertex, period and cyclotomic action	Finite25.BasePoint	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.orig
+08	4	Derivation, vertex, period and cyclotomic action	Finite25.BasePoint	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.basis
+08	4	Derivation, vertex, period and cyclotomic action	Finite25.BasePoint	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.V
+08	4	Derivation, vertex, period and cyclotomic action	Finite25.BasePoint	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.period
+08	4	Derivation, vertex, period and cyclotomic action	Finite25.BasePoint	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.theta
+08	4	Derivation, vertex, period and cyclotomic action	Finite25.BasePoint	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.member
+08	4	Derivation, vertex, period and cyclotomic action	Finite25.BasePoint	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.cyclo
+09	4	One-dimensional witness, frame and motion	Finite25.One	OAI.NumberTheory.Transcendence.Finite25.One.frame
+09	4	One-dimensional witness, frame and motion	Finite25.One	OAI.NumberTheory.Transcendence.Finite25.One.witness
+09	4	One-dimensional witness, frame and motion	Finite25.Reduction	OAI.NumberTheory.Transcendence.Finite25.One.Origin.Wit
+10	4	Schedule, cardinalities and degrees	OAI.NumberTheory.Transcendence.Exponential.Displacement.Schedule	OAI.NumberTheory.Transcendence.Exponential.Displacement.Witness.Schedule.time_le
+10	4	Schedule, cardinalities and degrees	Finite25.Board	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.chart
+10	4	Schedule, cardinalities and degrees	Finite25.Board	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.mon_bound
+10	4	Schedule, cardinalities and degrees	Finite25.Board	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.layout
+10	4	Schedule, cardinalities and degrees	Finite25.Scale	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.bigS
+10	4	Schedule, cardinalities and degrees	Finite25.Scale	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.setup
+10	4	Schedule, cardinalities and degrees	Finite25.Depth	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.depth
+10a	4	Stride, gap, size and two scales	Finite25.Scale	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.Plan
+10a	4	Stride, gap, size and two scales	Finite25.Scale	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.margins
+10a	4	Stride, gap, size and two scales	Finite25.Scale	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.setup
+10a	4	Stride, gap, size and two scales	Finite25.Scale	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.ample
+10a	4	Stride, gap, size and two scales	Finite25.Scale	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.upperS
+10b	4	Dimension estimate and step sizes	Finite25.Board	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.mon_bound
+10b	4	Dimension estimate and step sizes	Finite25.Board	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.layout
+10b	4	Dimension estimate and step sizes	Finite25.Board	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.chart
+10b	4	Dimension estimate and step sizes	Finite25.Board	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.buildLocal
+11	4	Bounds on coefficients and entries	Finite25.HeightOne	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.baseNorm
+11	4	Bounds on coefficients and entries	Finite25.HeightOne	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.base_matrix
+11	4	Bounds on coefficients and entries	Finite25.HeightOne	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.base_seed
+11	4	Bounds on coefficients and entries	Finite25.HeightOne	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.mat_limit
+12	4	Counting and selecting the distinct primes	Finite25.Supply	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.counts
+12	4	Counting and selecting the distinct primes	Finite25.Supply	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.slots
+12	4	Counting and selecting the distinct primes	Finite25.Supply	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.supply
+12	4	Counting and selecting the distinct primes	Finite25.Board	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.enough
+12a	4	Three prime groups and their product	Finite25.Width	OAI.NumberTheory.Transcendence.Exponential.Probe.Board.tauPrime
+12a	4	Three prime groups and their product	Finite25.Width	OAI.NumberTheory.Transcendence.Exponential.Probe.Board.LeanIndex
+12a	4	Three prime groups and their product	Finite25.Width	OAI.NumberTheory.Transcendence.Exponential.Probe.Board.Narrow
+12a	4	Three prime groups and their product	Finite25.Width	OAI.NumberTheory.Transcendence.Exponential.Probe.Board.LeanPlan.nExact
+12a	4	Three prime groups and their product	Finite25.Width	OAI.NumberTheory.Transcendence.Exponential.Probe.Board.LeanPlan.rail_low
+12a	4	Three prime groups and their product	Finite25.Width	OAI.NumberTheory.Transcendence.Exponential.Probe.Board.LeanPlan.last_low
+12a	4	Three prime groups and their product	Finite25.Width	OAI.NumberTheory.Transcendence.Exponential.Probe.Board.LeanPlan.n_low
+12b	4	Prime counts and admissible slots	Finite25.Supply	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.counts
+12b	4	Prime counts and admissible slots	Finite25.Supply	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.logSize
+12b	4	Prime counts and admissible slots	Finite25.Supply	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.slots
+12b	4	Prime counts and admissible slots	Finite25.Supply	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.supply
+13	4	Interpolation and the two forbidden multipliers	Finite25.Samples	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.samples
+13	4	Interpolation and the two forbidden multipliers	Finite25.Samples	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.shift
+13	4	Interpolation and the two forbidden multipliers	Finite25.Moves	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.index
+13	4	Interpolation and the two forbidden multipliers	Finite25.Moves	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.square
+13	4	Interpolation and the two forbidden multipliers	Finite25.Moves	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.moves
+13	4	Interpolation and the two forbidden multipliers	Finite25.Cover	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.distinct
+13	4	Interpolation and the two forbidden multipliers	Finite25.Cover	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.cover
+14	4	Packet, admission, finite CRT and fixed configuration	Finite25.Packet	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.bundle
+14	4	Packet, admission, finite CRT and fixed configuration	Finite25.Packet	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.admission
+14	4	Packet, admission, finite CRT and fixed configuration	OAI.NumberTheory.Transcendence.Exponential.Probe.Global	OAI.NumberTheory.Transcendence.Exponential.Probe.finiteCRT
+14	4	Packet, admission, finite CRT and fixed configuration	Finite25.Join	OAI.NumberTheory.Transcendence.Finite25.One.Local.assemble
+14	4	Packet, admission, finite CRT and fixed configuration	Finite25.Board	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.buildLocal
+15	5	Lemma 3. Integer separation of all nodes	OAI.NumberTheory.Transcendence.Exponential.Displacement.Code	OAI.NumberTheory.Transcendence.Exponential.Displacement.Witness.exists_ev
+15	5	Lemma 3. Integer separation of all nodes	Finite25.Separate	OAI.NumberTheory.Transcendence.Finite25.One.nd
+15	5	Lemma 3. Integer separation of all nodes	Finite25.Separate	OAI.NumberTheory.Transcendence.Finite25.One.poly_ev
+15	5	Lemma 3. Integer separation of all nodes	Finite25.Separate	OAI.NumberTheory.Transcendence.Finite25.One.avoid
+15	5	Lemma 3. Integer separation of all nodes	Finite25.Separate	OAI.NumberTheory.Transcendence.Finite25.One.separated
+16	5	Integer factors and active registers	Finite25.Code	OAI.NumberTheory.Transcendence.Finite25.One.factor
+16	5	Integer factors and active registers	Finite25.Code	OAI.NumberTheory.Transcendence.Finite25.One.diffPower
+16	5	Integer factors and active registers	Finite25.Code	OAI.NumberTheory.Transcendence.Finite25.One.column
+16	5	Integer factors and active registers	Finite25.Join	OAI.NumberTheory.Transcendence.Finite25.One.carrier
+16	5	Integer factors and active registers	Finite25.Join	OAI.NumberTheory.Transcendence.Finite25.One.Data.alignment
+17	5	Polynomial selection, exact law and degree	Finite25.Match	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.Align.poly
+17	5	Polynomial selection, exact law and degree	Finite25.Match	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.Align.field
+17	5	Polynomial selection, exact law and degree	Finite25.Match	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.Align.law
+17	5	Polynomial selection, exact law and degree	Finite25.Match	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.Align.deg
+17	5	Polynomial selection, exact law and degree	Finite25.Blocks	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.exactLaw
+17	5	Polynomial selection, exact law and degree	Finite25.Blocks	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.solder_at
+18	6	Path increments and specified lift	Finite25.LiftExp	OAI.NumberTheory.Transcendence.Finite25.Fourier.Walk.adv_start
+18	6	Path increments and specified lift	Finite25.LiftExp	OAI.NumberTheory.Transcendence.Finite25.Fourier.Walk.adv_trans
+18	6	Path increments and specified lift	Finite25.LiftExp	OAI.NumberTheory.Transcendence.Finite25.Fourier.Walk.local_log
+18	6	Path increments and specified lift	Finite25.NaturalLog	OAI.NumberTheory.Transcendence.Finite25.Fourier.Walk.near
+18	6	Path increments and specified lift	Finite25.NaturalLog	OAI.NumberTheory.Transcendence.Finite25.Fourier.Walk.natural
+18	6	Path increments and specified lift	Finite25.NaturalLog	OAI.NumberTheory.Transcendence.Finite25.Fourier.Walk.based
+19	6	Subdivision and conjugates of steps	Finite25.Diamond	OAI.NumberTheory.Transcendence.Finite25.Fourier.Walk.arc_geom
+19	6	Subdivision and conjugates of steps	Finite25.Diamond	OAI.NumberTheory.Transcendence.Finite25.Fourier.Walk.leg
+19	6	Subdivision and conjugates of steps	Finite25.Diamond	OAI.NumberTheory.Transcendence.Finite25.Fourier.Walk.diamond
+19	6	Subdivision and conjugates of steps	Finite25.Diamond	OAI.NumberTheory.Transcendence.Finite25.Fourier.Walk.circuit
+19	6	Subdivision and conjugates of steps	Finite25.Diamond	OAI.NumberTheory.Transcendence.Finite25.Fourier.Walk.mesh
+19	6	Subdivision and conjugates of steps	Finite25.Route	OAI.NumberTheory.Transcendence.Finite25.Fourier.Walk.path_sum
+19	6	Subdivision and conjugates of steps	Finite25.Route	OAI.NumberTheory.Transcendence.Finite25.Fourier.Walk.unit_side
+19a	6	Shorter subdivision and cost	Finite25.Grid	OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.bill_param
+19a	6	Shorter subdivision and cost	Finite25.Grid	OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.stepCharge
+19a	6	Shorter subdivision and cost	Finite25.Grid	OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.cheap
+19a	6	Shorter subdivision and cost	Finite25.Grid	OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.tiny
+19a	6	Shorter subdivision and cost	Finite25.Grid	OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.highB
+20	6	Lemma 4. Orthogonality and resolution of identity	Finite25.Fourier	OAI.NumberTheory.Transcendence.Finite25.Fourier.character_sum
+20	6	Lemma 4. Orthogonality and resolution of identity	Finite25.Fourier	OAI.NumberTheory.Transcendence.Finite25.Fourier.orth
+20	6	Lemma 4. Orthogonality and resolution of identity	Finite25.Project	OAI.NumberTheory.Transcendence.Finite25.Fourier.proj
+20	6	Lemma 4. Orthogonality and resolution of identity	Finite25.Project	OAI.NumberTheory.Transcendence.Finite25.Fourier.idem
+20	6	Lemma 4. Orthogonality and resolution of identity	Finite25.Project	OAI.NumberTheory.Transcendence.Finite25.Fourier.mix_mul
+20	6	Lemma 4. Orthogonality and resolution of identity	Paper	OAI.NumberTheory.Transcendence.Finite25.Fourier.Paper.resolution
+21	6	Phase, direction of shift and multiplication	Finite25.Fourier	OAI.NumberTheory.Transcendence.Finite25.Fourier.periodic
+21	6	Phase, direction of shift and multiplication	Finite25.Fourier	OAI.NumberTheory.Transcendence.Finite25.Fourier.convolution
+21	6	Phase, direction of shift and multiplication	Finite25.Matrix	OAI.NumberTheory.Transcendence.Finite25.Fourier.zero
+21	6	Phase, direction of shift and multiplication	Finite25.Matrix	OAI.NumberTheory.Transcendence.Finite25.Fourier.add
+21	6	Phase, direction of shift and multiplication	Finite25.Matrix	OAI.NumberTheory.Transcendence.Finite25.Fourier.closed_form
+22	6	Proposition 5. Full rectangular product	OAI.NumberTheory.Transcendence.Curves.Continuation.Spec	OAI.NumberTheory.Transcendence.Curves.Continuation.System.full
+22	6	Proposition 5. Full rectangular product	OAI.NumberTheory.Transcendence.Curves.Continuation.Spec	OAI.NumberTheory.Transcendence.Curves.Continuation.tau
+22	6	Proposition 5. Full rectangular product	OAI.NumberTheory.Transcendence.Curves.Continuation.Spec	OAI.NumberTheory.Transcendence.Curves.Continuation.len
+22	6	Proposition 5. Full rectangular product	Finite25.JetSplit	OAI.NumberTheory.Transcendence.Finite25.Fourier.line
+22	6	Proposition 5. Full rectangular product	Finite25.JetSplit	OAI.NumberTheory.Transcendence.Finite25.Fourier.frame
+22	6	Proposition 5. Full rectangular product	Finite25.JetSplit	OAI.NumberTheory.Transcendence.Finite25.Fourier.mono_split
+22	6	Proposition 5. Full rectangular product	Finite25.JetSplit	OAI.NumberTheory.Transcendence.Finite25.Fourier.split_jet
+22	6	Proposition 5. Full rectangular product	Finite25.JetSplit	OAI.NumberTheory.Transcendence.Finite25.Fourier.product
+22	6	Proposition 5. Full rectangular product	Finite25.JetSplit	OAI.NumberTheory.Transcendence.Finite25.Fourier.diagonalize
+23	6	Cut at zero, first m input positions and reindexing	Finite25.Cut	OAI.NumberTheory.Transcendence.Finite25.cut_zero
+23	6	Cut at zero, first m input positions and reindexing	Finite25.Agreement	OAI.NumberTheory.Transcendence.Finite25.Fourier.mix_at
+23	6	Cut at zero, first m input positions and reindexing	Finite25.Agreement	OAI.NumberTheory.Transcendence.Finite25.Fourier.cut_agrees
+23	6	Cut at zero, first m input positions and reindexing	Finite25.Gate	OAI.NumberTheory.Transcendence.Finite25.reblock
+24	6,7	Recovery and uniqueness of individual coefficients	Paper	OAI.NumberTheory.Transcendence.Finite25.Fourier.Paper.fourier
+24	6,7	Recovery and uniqueness of individual coefficients	Paper	OAI.NumberTheory.Transcendence.Finite25.Fourier.Paper.invert
+24	6,7	Recovery and uniqueness of individual coefficients	Paper	OAI.NumberTheory.Transcendence.Finite25.Fourier.Paper.injective
+24	6,7	Recovery and uniqueness of individual coefficients	Paper	OAI.NumberTheory.Transcendence.Finite25.Fourier.Paper.identify
+25	7	Proposition 6. Exponential and logarithm coefficients	Finite25.Denom	OAI.NumberTheory.Transcendence.Finite25.Fourier.shift_coeff
+25	7	Proposition 6. Exponential and logarithm coefficients	Finite25.Denom	OAI.NumberTheory.Transcendence.Finite25.Fourier.exp_coeff
+25	7	Proposition 6. Exponential and logarithm coefficients	Finite25.Denom	OAI.NumberTheory.Transcendence.Finite25.Fourier.log_clear
+25	7	Proposition 6. Exponential and logarithm coefficients	OAI.NumberTheory.Transcendence.PadicLogarithms.Torus.Binom	OAI.NumberTheory.Transcendence.PadicLogarithms.Torus.choose_cleared
+25	7	Proposition 6. Exponential and logarithm coefficients	Finite25.FrameBound	OAI.NumberTheory.Transcendence.Finite25.Fourier.phase_clear
+25	7	Proposition 6. Exponential and logarithm coefficients	Finite25.FrameBound	OAI.NumberTheory.Transcendence.Finite25.Fourier.body_thin
+26	7	Least common multiples, product and degree	OAI.NumberTheory.Transcendence.Arith.Lcm	OAI.NumberTheory.Transcendence.Arith.denom
+26	7	Least common multiples, product and degree	Finite25.Denom	OAI.NumberTheory.Transcendence.Finite25.Fourier.Thin.mul
+26	7	Least common multiples, product and degree	Finite25.Denom	OAI.NumberTheory.Transcendence.Finite25.Fourier.Thin.eval
+26	7	Least common multiples, product and degree	Finite25.FrameBound	OAI.NumberTheory.Transcendence.Finite25.Fourier.side
+26	7	Least common multiples, product and degree	Finite25.FrameBound	OAI.NumberTheory.Transcendence.Finite25.Fourier.frame_clear
+27	7	Common denominator and conjugate bound	Finite25.MatrixCost	OAI.NumberTheory.Transcendence.Finite25.Fourier.car_step
+27	7	Common denominator and conjugate bound	Finite25.MatrixCost	OAI.NumberTheory.Transcendence.Finite25.Fourier.car_tau
+27	7	Common denominator and conjugate bound	Finite25.MatrixCost	OAI.NumberTheory.Transcendence.Finite25.Fourier.car_mid
+27	7	Common denominator and conjugate bound	Finite25.MatrixCost	OAI.NumberTheory.Transcendence.Finite25.Fourier.car_jet
+27	7	Common denominator and conjugate bound	Finite25.MatrixCost	OAI.NumberTheory.Transcendence.Finite25.Fourier.delta_eq
+27	7	Common denominator and conjugate bound	Finite25.MatrixCost	OAI.NumberTheory.Transcendence.Finite25.Fourier.product_cost
+27	7	Common denominator and conjugate bound	Finite25.Budget	OAI.NumberTheory.Transcendence.Finite25.Fourier.delta
+27	7	Common denominator and conjugate bound	Finite25.Budget	OAI.NumberTheory.Transcendence.Finite25.Fourier.price
+27	7	Common denominator and conjugate bound	Finite25.Budget	OAI.NumberTheory.Transcendence.Finite25.Fourier.price_bound
+28	7	Simultaneous existence with both identities	Finite25.FrameBound	OAI.NumberTheory.Transcendence.Finite25.Fourier.frame_bound
+28	7	Simultaneous existence with both identities	Finite25.Realize	OAI.NumberTheory.Transcendence.Finite25.Fourier.at_length
+28	7	Simultaneous existence with both identities	Finite25.Realize	OAI.NumberTheory.Transcendence.Finite25.Fourier.eventually_spectrum
+28	7	Simultaneous existence with both identities	Exact	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.Review.exact_for
+28	7	Simultaneous existence with both identities	Exact	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.Review.realized
+28	7	Simultaneous existence with both identities	Paper	OAI.NumberTheory.Transcendence.Finite25.Fourier.Paper.simultaneous
+29	7	Covariance, integrality and simultaneous height of the assembled matrices	Finite25.Spectrum	OAI.NumberTheory.Transcendence.Finite25.Fourier.scalar
+29	7	Covariance, integrality and simultaneous height of the assembled matrices	Finite25.Spectrum	OAI.NumberTheory.Transcendence.Finite25.Fourier.covariance
+29	7	Covariance, integrality and simultaneous height of the assembled matrices	Finite25.Spectrum	OAI.NumberTheory.Transcendence.Finite25.Fourier.integral
+29	7	Covariance, integrality and simultaneous height of the assembled matrices	Finite25.Spectrum	OAI.NumberTheory.Transcendence.Finite25.Fourier.unitNorm
+29	7	Covariance, integrality and simultaneous height of the assembled matrices	Finite25.Spectrum	OAI.NumberTheory.Transcendence.Finite25.Fourier.conjugate
+29	7	Covariance, integrality and simultaneous height of the assembled matrices	Finite25.Spectrum	OAI.NumberTheory.Transcendence.Finite25.Fourier.arithmetic
+29	7	Covariance, integrality and simultaneous height of the assembled matrices	Finite25.Output	OAI.NumberTheory.Transcendence.Finite25.Loop.create
+30	8	Bounds for every auxiliary scale	Finite25.Grid	OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.tiny
+30	8	Bounds for every auxiliary scale	Finite25.Grid	OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.cheap
+30	8	Bounds for every auxiliary scale	Finite25.Grid	OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.tiles
+30	8	Bounds for every auxiliary scale	Finite25.Grid	OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.bill
+30	8	Bounds for every auxiliary scale	Finite25.Sizes	OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.scale
+30	8	Bounds for every auxiliary scale	Finite25.Sizes	OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.room
+30	8	Bounds for every auxiliary scale	Finite25.Sizes	OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.sizes
+30a	8	Actual boundary width	Finite25.Grid	OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.smallWidth
+30a	8	Actual boundary width	Finite25.Grid	OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.widthAt
+30a	8	Actual boundary width	Finite25.Grid	OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.exactWidth
+30b	8	Uniform bounds over the auxiliary scales	Finite25.Sizes	OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.room
+30b	8	Uniform bounds over the auxiliary scales	Finite25.Sizes	OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.radius_time
+30b	8	Uniform bounds over the auxiliary scales	Finite25.Sizes	OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.scale
+30b	8	Uniform bounds over the auxiliary scales	Finite25.Sizes	OAI.NumberTheory.Transcendence.Finite25.Fourier.Grid.sizes
+31	8	Split continuation, short paths and common matrix	OAI.NumberTheory.Transcendence.Curves.Continuation.Spec	OAI.NumberTheory.Transcendence.Curves.Continuation.allowed
+31	8	Split continuation, short paths and common matrix	Finite25.Paths	OAI.NumberTheory.Transcendence.Finite25.Fourier.LogData.loop
+31	8	Split continuation, short paths and common matrix	Finite25.Paths	OAI.NumberTheory.Transcendence.Finite25.Fourier.LogData.short_norm
+31	8	Split continuation, short paths and common matrix	Finite25.Paths	OAI.NumberTheory.Transcendence.Finite25.Fourier.LogData.wind
+31	8	Split continuation, short paths and common matrix	Finite25.Loop	OAI.NumberTheory.Transcendence.Finite25.Loop.model
+31	8	Split continuation, short paths and common matrix	Finite25.Matrix	OAI.NumberTheory.Transcendence.Finite25.Fourier.small
+31	8	Split continuation, short paths and common matrix	Finite25.Kernel	OAI.NumberTheory.Transcendence.Finite25.kernel
+31	8	Split continuation, short paths and common matrix	Finite25.Output	OAI.NumberTheory.Transcendence.Finite25.Loop.support
+31a	8	Short-step Taylor error	Finite25.ShortTrail	_private.Finite25.ShortTrail.0.OAI.NumberTheory.Transcendence.Curves.Continuation.fine_error
+31a	8	Short-step Taylor error	Finite25.ShortTrail	_private.Finite25.ShortTrail.0.OAI.NumberTheory.Transcendence.Curves.Continuation.fine_step
+31a	8	Short-step Taylor error	Finite25.ShortTrail	OAI.NumberTheory.Transcendence.Curves.Continuation.ShortTrail.acc
+31b	8	Lemma 7. One raw matrix for both estimates	Finite25.Split	OAI.NumberTheory.Transcendence.Curves.Continuation.GateModel
+31b	8	Lemma 7. One raw matrix for both estimates	Finite25.Split	OAI.NumberTheory.Transcendence.Curves.Continuation.wideCost
+31b	8	Lemma 7. One raw matrix for both estimates	Finite25.Split	OAI.NumberTheory.Transcendence.Curves.Continuation.SplitCourse.raw_eval
+31b	8	Lemma 7. One raw matrix for both estimates	Finite25.Split	OAI.NumberTheory.Transcendence.Curves.Continuation.SplitCourse.rank
+31b	8	Lemma 7. One raw matrix for both estimates	Finite25.Split	OAI.NumberTheory.Transcendence.Curves.Continuation.SplitCourse.localized
+31c	8	Lemma 7. Two continuation estimates	Finite25.Bridge	OAI.NumberTheory.Transcendence.Curves.Continuation.splitContinuation
+32	8	Bad columns, tile frames, rank and localization	Finite25.Tiles	OAI.NumberTheory.Transcendence.Finite25.Tile.Bad
+32	8	Bad columns, tile frames, rank and localization	Finite25.Tiles	OAI.NumberTheory.Transcendence.Finite25.Tile.count
+32	8	Bad columns, tile frames, rank and localization	Finite25.Tiles	OAI.NumberTheory.Transcendence.Finite25.Tile.same
+32	8	Bad columns, tile frames, rank and localization	Finite25.Deck	OAI.NumberTheory.Transcendence.Finite25.Tile.landing
+32	8	Bad columns, tile frames, rank and localization	Finite25.Gate	OAI.NumberTheory.Transcendence.Finite25.erase_bad
+32	8	Bad columns, tile frames, rank and localization	Finite25.Gate	OAI.NumberTheory.Transcendence.Finite25.bad_count
+32	8	Bad columns, tile frames, rank and localization	Finite25.Assemble	OAI.NumberTheory.Transcendence.Finite25.interval_budget
+32	8	Bad columns, tile frames, rank and localization	Finite25.Assemble	OAI.NumberTheory.Transcendence.Finite25.inside_to_near
+32	8	Bad columns, tile frames, rank and localization	Finite25.Assemble	OAI.NumberTheory.Transcendence.Finite25.makeGate
+33	8	Single gate for all scales	OAI.NumberTheory.Transcendence.Drive.Defs	OAI.NumberTheory.Transcendence.Drive.Gate
+33	8	Single gate for all scales	OAI.NumberTheory.Transcendence.Drive.Defs	OAI.NumberTheory.Transcendence.Drive.Deck.Localizes
+33	8	Single gate for all scales	OAI.NumberTheory.Transcendence.Drive.Defs	OAI.NumberTheory.Transcendence.Drive.SmallRep
+33	8	Single gate for all scales	OAI.NumberTheory.Transcendence.Exponential.Lift.Drive	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.repCost
+33	8	Single gate for all scales	Finite25.Output	OAI.NumberTheory.Transcendence.Finite25.Loop.create
+33	8	Single gate for all scales	Finite25.Conclude	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.instruments
+33	8	Single gate for all scales	Finite25.Installed	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.concrete
+33	8	Single gate for all scales	Finite25.Installed	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.gate_ready
+34	9	Denominator and inverse substitution	Finite25.Ratio	OAI.NumberTheory.Transcendence.Finite25.span_X0
+34	9	Denominator and inverse substitution	Finite25.Ratio	OAI.NumberTheory.Transcendence.Finite25.input
+34	9	Denominator and inverse substitution	Finite25.Threshold	OAI.NumberTheory.Transcendence.Finite25.length
+34	9	Denominator and inverse substitution	Finite25.Threshold	OAI.NumberTheory.Transcendence.Finite25.length_top
+34	9	Denominator and inverse substitution	Finite25.Threshold	OAI.NumberTheory.Transcendence.Finite25.budget
+35	9	Substitution degree and numerical strict inequalities	Finite25.Degree	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.degree_entries
+35	9	Substitution degree and numerical strict inequalities	Finite25.Constants	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.first
+35	9	Substitution degree and numerical strict inequalities	Finite25.Constants	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.second
+35	9	Substitution degree and numerical strict inequalities	Finite25.Constants	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.numerical
+35a	9	Revised precision and height thresholds	Finite25.Constants	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.hNew
+35a	9	Revised precision and height thresholds	Finite25.Constants	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.cNew
+35a	9	Revised precision and height thresholds	Finite25.Constants	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.first
+35a	9	Revised precision and height thresholds	Finite25.Constants	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.second
+35a	9	Revised precision and height thresholds	Finite25.Constants	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.numerical
+36	9	Fixed blocks, finite residues and uniform estimates	Finite25.Blocks	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.realize
+36	9	Fixed blocks, finite residues and uniform estimates	Finite25.Blocks	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.solder_at
+36	9	Fixed blocks, finite residues and uniform estimates	OAI.NumberTheory.Transcendence.Exponential.Lift.Signals	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.Mode
+36	9	Fixed blocks, finite residues and uniform estimates	Finite25.Gauges	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.gauge_uniform
+36	9	Fixed blocks, finite residues and uniform estimates	Finite25.Gauges	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.fixed_tuned
+36	9	Fixed blocks, finite residues and uniform estimates	Finite25.Uniform	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.entry
+36	9	Fixed blocks, finite residues and uniform estimates	Finite25.Uniform	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.block_uniform
+36	9	Fixed blocks, finite residues and uniform estimates	Finite25.Uniform	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.tuned_uniform
+37	9	Combined affine height and X,Y matrices	OAI.NumberTheory.Transcendence.MatrixApprox.Height	OAI.NumberTheory.Transcendence.MatrixApprox.matHeight_iff
+37	9	Combined affine height and X,Y matrices	OAI.NumberTheory.Transcendence.Arith.AlgHeight.Operations	OAI.NumberTheory.Transcendence.Arith.affineHeight_le_of_denom
+37	9	Combined affine height and X,Y matrices	Finite25.Horner	OAI.NumberTheory.Transcendence.Finite25.horner
+37	9	Combined affine height and X,Y matrices	Finite25.Horner	OAI.NumberTheory.Transcendence.Finite25.height_ratio
+37	9	Combined affine height and X,Y matrices	Finite25.Entries	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.familyX
+37	9	Combined affine height and X,Y matrices	Finite25.Entries	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.familyY
+38	9	Intersection of eventual sets before the numerator	Finite25.Conclude	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.rational_mem
+38	9	Intersection of eventual sets before the numerator	Finite25.Conclude	OAI.NumberTheory.Transcendence.Exponential.Lift.Config.concluded
+38	9	Intersection of eventual sets before the numerator	Finite25.Join	OAI.NumberTheory.Transcendence.Finite25.One.Data.result
+38	9	Intersection of eventual sets before the numerator	Finite25.Endpoint	OAI.NumberTheory.Transcendence.Finite25.One.if_constructed
+38	9	Intersection of eventual sets before the numerator	Exact	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.Review.using_exact
+38	9	Intersection of eventual sets before the numerator	Exact	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.Review.viaExact
+38a	10	Proposition 8. Strict calibration and power identity	Timeline	Paper.Bracket
+38a	10	Proposition 8. Strict calibration and power identity	Timeline	Paper.History
+38a	10	Proposition 8. Strict calibration and power identity	Timeline	Paper.timeline
+38b	10	Proposition 8. Uniform endpoint and ordering	Paper	Paper.stages
+38b	10	Proposition 8. Uniform endpoint and ordering	Paper	Paper.seven
+39	11	Constructed inputs and comparison of final routes	Finite25.Result	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.inputs_constructed
+39	11	Exact-cut proof route	Exact	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.Review.realized
+39	11	Exact-cut proof route	Exact	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.Review.viaExact
+39	11	Second formulation by positive powers	Paper	Paper.main
+39	11	Second formulation by positive powers	Paper	Paper.positivePower
+39	11	Second formulation by positive powers	Challenge	ExternalCheck.rate
+39	11	Second formulation by positive powers	Challenge	ExternalCheck.test
+39	11	Second formulation by positive powers	Challenge	ExternalCheck.magnitude
+39	11	Second formulation by positive powers	Challenge	ExternalCheck.interpret
+39	11	Second formulation by positive powers	Challenge	ExternalCheck.required
+39	11	Exact-cut proof route	Exact	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.Review.Exact
+39	11	Exact-cut proof route	Exact	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.Review.using_exact
+39	11	Exact-cut proof route	Exact	OAI.NumberTheory.Transcendence.Finite25.Fourier.Axis.Review.exact_for

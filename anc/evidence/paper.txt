@@ -1,0 +1,35 @@
+'OAI.NumberTheory.Transcendence.Finite25.Fourier.Paper.resolution' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OAI.NumberTheory.Transcendence.Finite25.Fourier.Paper.invert' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OAI.NumberTheory.Transcendence.Finite25.Fourier.Paper.identify' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OAI.NumberTheory.Transcendence.Finite25.Fourier.Paper.simultaneous' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Paper.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OAI.NumberTheory.Transcendence.Finite25.Fourier.Paper.injective' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Paper.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[expose] def Paper.exponent : ℝ → EReal :=
+fun x => ⨆ w, ⨆ (_ : ∃ᶠ (q : ℕ) in Filter.atTop, ∃ p, p.natAbs.Coprime q ∧ |x - ↑p / ↑q| < ↑q ^ (-w)), ↑w
+Paper.main :
+  have x := Real.exp 1 + Real.pi;
+  have N := ExternalCheck.magnitude (3 * 2 ^ 38 * 10 ^ 2782);
+  (∃ Q, 2 ≤ Q ∧ ∀ (q : ℕ), Q ≤ q → ∀ (p : ℤ), 1 ≤ ↑q ^ N * |x - ↑p / ↑q|) ∧
+    Irrational x ∧ Paper.exponent x ≤ ↑↑N ∧ Paper.exponent x < ⊤
+@[expose] def Paper.TheoremOne : Prop :=
+have x := Real.exp 1 + Real.pi;
+have C := 2 ^ (3 * 2 ^ 38 * 10 ^ 2782);
+(∃ Q, 2 ≤ Q ∧ ∀ (q : ℕ), Q ≤ q → ∀ (p : ℤ), |x - ↑p / ↑q| ≥ ↑q ^ (-C)) ∧
+  Irrational x ∧ ↑2 ≤ Paper.exponent x ∧ Paper.exponent x ≤ ↑C ∧ 2 ^ 2 ^ 9281 < C ∧ C < 2 ^ 2 ^ 9282
+Paper.theoremOne : Paper.TheoremOne
+'Paper.theoremOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paper.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paper.positivePower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paper.timeline' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paper.seven' depends on axioms: [propext, Classical.choice, Quot.sound]
